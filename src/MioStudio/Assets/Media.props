@@ -1,8 +1,15 @@
 <Project>
+  <!-- dotnet publish sets _IsPublishing even when run outside Publish.ps1. -->
+  <PropertyGroup>
+    <MioFirstRun Condition="'$(_IsPublishing)' == 'true'">true</MioFirstRun>
+    <DefineConstants Condition="'$(MioFirstRun)' == 'true'">$(DefineConstants);MIO_FIRST_RUN</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <_Cue Include="classic-down;classic-up;keyboard-1;keyboard-2;keyboard-3;keyboard-4;mechanical-down;mechanical-up" />
     <EmbeddedResource Include="@(_Cue->'$(MSBuildThisFileDirectory)../../../assets/Sounds/%(Identity).pcm')" LogicalName="MioStudio.Sounds.%(Filename).pcm" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MioFirstRun)' != 'true'">
     <_Codec Include="ffmpeg.exe;ffprobe.exe;LICENSE;README.txt;SOURCE.txt" />
-    <Content Include="@(_Codec->'$(MSBuildThisFileDirectory)../../../.tools/ffmpeg/%(Identity)')" Link="ffmpeg/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="@(_Codec->'$(MSBuildThisFileDirectory)../../../.tools/ffmpeg/%(Identity)')" Link="ffmpeg/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>
 </Project>

@@ -13,6 +13,38 @@ static void Check(bool ok, string name)
     Console.WriteLine("PASS " + name);
 }
 
+// Explicit opt-in, since this test fetches the two real, pinned release archives.
+if (args is ["--components"])
+{
+    var root = Path.GetFullPath(Path.Combine(".tools", "runtime-test-" + Guid.NewGuid().ToString("N")));
+    AppContext.SetData("MioStudio.Profile", Path.Combine(root, "profile"));
+    using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+    var token = timeout.Token;
+    Check(!RuntimeComponents.IsReady(root), "Empty component cache");
+    try
+    {
+        await RuntimeComponents.EnsureAsync(root, null, new CancellationToken(true));
+        throw new Exception("Cancelled component download completed");
+    }
+    catch (OperationCanceledException) { Check(!Directory.Exists(root), "Cancellation before download writes nothing"); }
+    await Task.WhenAll(RuntimeComponents.EnsureAsync(root, null, token), RuntimeComponents.EnsureAsync(root, null, token));
+    Check(RuntimeComponents.IsReady(root), "Concurrent first run produces a single verified cache");
+    var file = Path.Combine(root, "vc", "msvcp140_1.dll");
+    var timestamp = File.GetLastWriteTimeUtc(file);
+    await RuntimeComponents.EnsureAsync(root, null, token);
+    Check(File.GetLastWriteTimeUtc(file) == timestamp, "Second run reuses cache");
+    var bytes = File.ReadAllBytes(file);
+    bytes[0] ^= 1;
+    File.WriteAllBytes(file, bytes);
+    Check(!RuntimeComponents.IsReady(root), "Reject a modified DLL of unchanged length");
+    await RuntimeComponents.EnsureAsync(root, null, token);
+    Check(RuntimeComponents.IsReady(root), "Repair corrupted package");
+    File.WriteAllText(Path.Combine(root, "ffmpeg", "extra.dll"), "unexpected");
+    Check(!RuntimeComponents.IsReady(root), "Unexpected neighbouring binaries block activation");
+    Directory.Delete(root, recursive: true);
+    return;
+}
+
 var ramp=Enumerable.Repeat(1f,960).ToArray();
 PreviewPlayer.ApplyMonitorGain(ramp,1,0);
 Check(ramp[0]<1 && ramp[0]>.99f && ramp[0]==ramp[1] && ramp[478]==0 && ramp[959]==0,"Monitor mute applies stereo ramp");

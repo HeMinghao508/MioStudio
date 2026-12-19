@@ -4,7 +4,7 @@
 
 ## 干净构建
 
-将源码包完整解压到空目录。脚本优先使用 `.tools/dotnet/dotnet.exe`，否则使用 PATH 中的 SDK。以下示例使用 PATH。首次还原需要访问 NuGet.org、Gyan 的 FFmpeg 归档，打包还需访问 Microsoft 下载服务和 Inno Setup 发布页。
+将源码包完整解压到空目录。脚本优先使用 `.tools/dotnet/dotnet.exe`，否则使用 PATH 中的 SDK。以下示例使用 PATH。首次还原需要访问 NuGet.org、Gyan 的 FFmpeg 归档，制作安装器还需访问 Inno Setup 发布页。首次运行发布版时，应用从 Gyan 和 Microsoft 获取所需组件。
 
 ```powershell
 dotnet --info
@@ -35,8 +35,17 @@ dotnet run --project tests/CoreTests -c Release
 dotnet run --project tests/UiSmoke -c Release -- --sample-project
 dotnet run --project tests/UiSmoke -c Release -- --feedback
 dotnet run --project tests/MediaSmoke -c Release -- --stress
+dotnet run --project tests/MediaSmoke -c Release -- --components
 dotnet run --project tests/RenderingTests -c Release -- --motion-benchmark
 ```
+
+`--components` 是需联网的独立检查。它在独立测试目录验证首次下载、取消、并发、缓存命中、篡改检测和损坏修复。约需下载 126 MB。
+
+## 首次运行组件
+
+开发版 `dotnet build` 沿用 `.tools/ffmpeg`。发布时使用 `build/Publish.ps1`，脚本启用 `MioFirstRun`，发布目录不含 FFmpeg 工具或额外的六个 VC++ 运行库 DLL。不要将开发版输出目录当成发布版。`Verify-Distribution.ps1` 会拒绝多出的组件。独立检查开发用 FFmpeg 缓存时可使用 `-FFmpegOnly`。
+
+用户初次运行时由 `src/MioStudio/Media/RuntimeComponents.cs` 直接从两个上游 HTTPS 地址下载，限制响应和解压大小，逐项检查压缩包和成员的 SHA-256 后再启用。已安装的组件按版本保存在 `%LOCALAPPDATA%\MioStudio\Components` 或便携版的 `UserData\Components`。更换版本时同步更新下载固定值、`RuntimeLocation.cs` 中的缓存目录名、开发用下载脚本、校验脚本和第三方声明。采集子进程仅使用已校验的本地文件。
 
 ## 制作候选包
 
@@ -59,6 +68,6 @@ $app = Join-Path $dest "MioStudio-$version-win-x64"
 
 ## 公开之前
 
-核对 [许可](../LICENSE) 和 [第三方与素材声明](../THIRD_PARTY.md)。整理与二进制对应的完整源码、依赖源码及构建材料，核实 VC++ 运行库再分发资格、原生依赖的许可条件和示例内第三方内容权利。源码 ZIP 仅含本项目的源码与资源。FFmpeg 的上游链接、下载脚本和摘要不能单独证明对应源码已完整提供。
+核对 [许可](../LICENSE) 和 [第三方与素材声明](../THIRD_PARTY.md)。整理与二进制对应的完整源码、依赖源码及构建材料，核实原生依赖的许可条件和示例内第三方内容权利。发布时检查两个首次下载组件没有被打入安装包和便携包。源码 ZIP 仅含本项目的源码与资源。FFmpeg 的上游链接、下载脚本和摘要不能单独证明对应源码已完整提供。
 
 默认源码包不包含单独维护的官网、Pages 工作流、原始设计文件、个人录制、自动恢复目录或构建缓存。首次推送前请核对 Git 暂存清单和历史。公开报告只应包含汇总结果，保留带本机路径的详细日志供本地核查。

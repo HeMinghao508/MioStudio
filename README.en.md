@@ -4,7 +4,7 @@
 
 MioStudio is a screen recorder and video editor for **Windows 11 x64**. Record a walkthrough, then decide where to zoom, how the pointer moves and how long to pause between sentences. Export the finished walkthrough as an MP4 or GIF. The interface supports English and Simplified Chinese, with light and dark themes.
 
-[![MioStudio with a screen recording in the preview, caption and speech tools, canvas controls and a multitrack timeline](docs/editor-en.webp)](https://heminghao508.github.io/MioStudio-Website/en/)
+[![MioStudio with a screen recording in the preview, caption and speech tools, canvas settings and a multitrack timeline](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/en/)
 
 ## Try the sample
 
@@ -24,7 +24,9 @@ Select **Open sample** on the home screen. The 16.48-second spreadsheet walkthro
 | Installer | Run `MioStudio-0.7.69-win-x64-setup.exe` and launch MioStudio from the Start menu. | Settings in `%APPDATA%\MioStudio` and recordings in `%USERPROFILE%\Videos\MioStudio` |
 | Portable | Extract all of `MioStudio-0.7.69-win-x64-portable.zip` to a writable folder. Keep `portable.flag` and run `MioStudio.exe`. | `UserData` next to the app, with recordings in `UserData\Videos` |
 
-Both packages include the .NET 10 Desktop Runtime, native x64 dependencies and FFmpeg. You need an interactive Windows desktop, Windows media features and a working graphics driver. Speech models download on demand and are verified before use. Transcription and pause detection run locally.
+Both packages include the .NET 10 Desktop Runtime. **The first launch needs an internet connection for about 123 MB of components.** MioStudio fetches FFmpeg 9.1 and FFprobe from Gyan and the Visual C++ x64 runtime from Microsoft. It checks the SHA-256 hashes before loading the files. If the download fails, choose Retry. Once the components are verified, recording, editing and export work offline.
+
+The installer edition caches these files in `%LOCALAPPDATA%\MioStudio\Components`. The portable edition uses `UserData\Components`. Choose a writable location. Windows media features and a working graphics driver are required. Speech models download separately on demand. Transcription and pause detection run locally.
 
 **These builds are unsigned.** To check file integrity, run the command for your download in PowerShell and compare the full hash with the matching entry in `SHA256SUMS.txt` from the same release.
 

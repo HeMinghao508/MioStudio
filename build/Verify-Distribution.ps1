@@ -9,7 +9,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $base = (Resolve-Path -LiteralPath $Directory).ProviderPath
-$tools = if ($FFmpegOnly) { $base } else { Join-Path $base 'ffmpeg' }
 
 function Assert-MioFileHash([string]$File, [string]$Expected) {
     if (!(Test-Path -LiteralPath $File -PathType Leaf)) { throw "Missing file: $File" }
@@ -18,28 +17,27 @@ function Assert-MioFileHash([string]$File, [string]$Expected) {
     }
 }
 
-# Hash the unmodified members of the verified FFmpeg 9.1 essentials archive.
-# A valid ZIP alone does not attest to files left in a cache by a previous run.
-$members = @{
-    'ffmpeg.exe'  = 'ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07'
-    'ffprobe.exe' = 'DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08'
-    'LICENSE'     = '8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903'
-    'README.txt'  = '693A04EB542211FCEB84169B073578311C0FED751D716FF90806E0818C71E780'
-}
-foreach ($member in $members.GetEnumerator()) {
-    Assert-MioFileHash (Join-Path $tools $member.Key) $member.Value
-}
-$source = Get-Content -LiteralPath (Join-Path $tools 'SOURCE.txt') -Encoding UTF8
-foreach ($line in @(
-    'Upstream source: https://github.com/FFmpeg/FFmpeg/tree/74e4393595',
-    'Package: https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip',
-    'SHA-256: b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd'
-)) {
-    if ($source -notcontains $line) { throw "Missing or outdated FFmpeg SOURCE.txt entry: $line" }
-}
-
-if (!$FFmpegOnly) {
-    & "$PSScriptRoot/Get-VCRuntime.ps1" -VerifyDirectory $base
+if ($FFmpegOnly) {
+    # A valid ZIP alone does not attest to files left in the development cache.
+    $members = @{
+        'ffmpeg.exe'  = 'ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07'
+        'ffprobe.exe' = 'DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08'
+        'LICENSE'     = '8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903'
+        'README.txt'  = '693A04EB542211FCEB84169B073578311C0FED751D716FF90806E0818C71E780'
+    }
+    foreach ($member in $members.GetEnumerator()) {
+        Assert-MioFileHash (Join-Path $base $member.Key) $member.Value
+    }
+    $source = Get-Content -LiteralPath (Join-Path $base 'SOURCE.txt') -Encoding UTF8
+    foreach ($line in @(
+        'Upstream source: https://github.com/FFmpeg/FFmpeg/tree/74e4393595',
+        'Package: https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip',
+        'SHA-256: b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd'
+    )) {
+        if ($source -notcontains $line) { throw "Missing or outdated FFmpeg SOURCE.txt entry: $line" }
+    }
+    if (!$Quiet) { Write-Output 'Verified FFmpeg tools, license, build notes and source references.' }
+} else {
     $version = ([xml](Get-Content -Raw "$root/src/MioStudio/MioStudio.csproj")).Project.PropertyGroup.Version
     $identity = ([xml](Get-Content -Raw "$root/src/MioStudio/app.manifest")).assembly.assemblyIdentity
     if ($identity.version -ne "$version.0") { throw 'Manifest version does not match the application.' }
@@ -66,7 +64,7 @@ if (!$FFmpegOnly) {
         'libSkiaSharp.dll','runtimes/win-x64/whisper.dll','MioStudio.runtimeconfig.json') {
         if (!(Test-Path -LiteralPath (Join-Path $base $file) -PathType Leaf)) { throw "Missing $file" }
     }
-    $documents = @('README.md','README.en.md','LICENSE','docs/USER_GUIDE.md','docs/BUILD.md','docs/motion-0.3.md','docs/editing-0.4.md','docs/editor-zh.webp','docs/editor-en.webp')
+    $documents = @('README.md','README.en.md','LICENSE','docs/USER_GUIDE.md','docs/BUILD.md','docs/motion-0.3.md','docs/editing-0.4.md','docs/editor.png')
     foreach ($file in $documents) {
         Assert-MioFileHash (Join-Path $base $file) (Get-FileHash -LiteralPath (Join-Path $root $file)).Hash
     }
@@ -109,9 +107,7 @@ if (!$FFmpegOnly) {
         if ($files -notcontains "licenses/$($item.Name)") { throw "Unlisted notice: $($item.Name)" }
     }
     $allowed = $documents + $files + @($tour | ForEach-Object { "Tour/$_" }) + @(
-        'ffmpeg/ffmpeg.exe','ffmpeg/ffprobe.exe','ffmpeg/LICENSE','ffmpeg/README.txt','ffmpeg/SOURCE.txt',
         'THIRD_PARTY.md','MioStudio.exe','createdump.exe','MioStudio.deps.json','MioStudio.runtimeconfig.json',
-        'concrt140.dll','msvcp140.dll','msvcp140_1.dll','vcruntime140.dll','vcruntime140_1.dll','vcomp140.dll',
         'runtimes/win-x64/ggml-base-whisper.dll','runtimes/win-x64/ggml-cpu-whisper.dll',
         'runtimes/win-x64/ggml-whisper.dll','runtimes/win-x64/whisper.dll')
     foreach ($package in $dependencies.targets[$dependencies.runtimeTarget.name].psbase.Values) {
@@ -129,11 +125,15 @@ if (!$FFmpegOnly) {
         'UIAutomationClientSideProviders','UIAutomationProvider','UIAutomationTypes','WindowsBase') {
         $allowed += "zh-Hans/$dll.resources.dll"
     }
+    # Reject first-run components even if a future dependency adds them to deps.json.
+    $external = @('ffmpeg','ffmpeg.exe','ffprobe.exe','concrt140.dll','msvcp140.dll','msvcp140_1.dll',
+        'vcruntime140.dll','vcruntime140_1.dll','vcomp140.dll')
     foreach ($entry in Get-ChildItem -LiteralPath $base -Force -Recurse) {
         $path = [IO.Path]::GetRelativePath($base, $entry.FullName).Replace('\','/')
         if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Link in package: $path" }
+        if ($entry.Name -in $external) { throw "First-run component in distribution: $path" }
         if ($entry.PSIsContainer) {
-            if ($path -notin @('docs','Tour','licenses','ffmpeg','runtimes','runtimes/win-x64','zh-Hans')) { throw "Unexpected folder: $path" }
+            if ($path -notin @('docs','Tour','licenses','runtimes','runtimes/win-x64','zh-Hans')) { throw "Unexpected folder: $path" }
         } elseif ($path -notin $allowed -and !($path -eq 'portable.flag' -and !$entry.Length)) {
             throw "Unexpected file in distribution: $path"
         }
@@ -156,4 +156,3 @@ if (!$FFmpegOnly) {
     if ($count -ne 28) { throw 'Expected 10 backgrounds, 10 thumbnails and 8 sounds.' }
     if (!$Quiet) { Write-Output "Verified x64 version $version, embedded resources, sample and $($files.Count) license files." }
 }
-if (!$Quiet) { Write-Output 'Verified FFmpeg tools, license, build notes and source references.' }

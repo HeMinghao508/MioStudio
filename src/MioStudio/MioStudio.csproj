@@ -52,6 +52,7 @@
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
         Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb' Or '%(ResolvedFileToPublish.Extension)' == '.lib'
           Or '%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'ScreenRecorderLib.xml'
+          Or $([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '(?i)(^|[\\/])(ffmpeg[\\/]|ff(?:mpeg|probe)\.exe$|(?:concrt140|msvcp140(?:_1)?|vcruntime140(?:_1)?|vcomp140)\.dll$)'))
           Or $([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '^runtimes[\\/]win-(arm64|x86)[\\/]'))" />
     </ItemGroup>
   </Target>

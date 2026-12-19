@@ -32,8 +32,7 @@ build/Test.ps1
 build/Verify-Distribution.ps1
 docs/BUILD.md
 docs/editing-0.4.md
-docs/editor-en.webp
-docs/editor-zh.webp
+docs/editor.png
 docs/motion-0.3.md
 docs/USER_GUIDE.md
 LICENSE
@@ -126,6 +125,8 @@ src/MioStudio/Media/MusicEnvelope.cs
 src/MioStudio/Media/PlaybackClock.cs
 src/MioStudio/Media/PreviewPlayer.cs
 src/MioStudio/Media/ProjectThumbnail.cs
+src/MioStudio/Media/RuntimeComponents.cs
+src/MioStudio/Media/RuntimeLocation.cs
 src/MioStudio/Media/SpeechAudio.cs
 src/MioStudio/Media/VideoDecoder.cs
 src/MioStudio/Media/VideoFramePool.cs
@@ -180,6 +181,7 @@ src/MioStudio/UI/AudioInspector.cs
 src/MioStudio/UI/BorderColorField.cs
 src/MioStudio/UI/BoxGeometry.cs
 src/MioStudio/UI/ColorField.cs
+src/MioStudio/UI/ComponentSetup.cs
 src/MioStudio/UI/CropCanvas.cs
 src/MioStudio/UI/CropEditor.cs
 src/MioStudio/UI/CropGeometry.cs

@@ -27,7 +27,7 @@ internal sealed class MediaProcess : IDisposable
         token.ThrowIfCancellationRequested();
         _write = write;
         _video = video;
-        var executable = Path.Combine(AppContext.BaseDirectory, "ffmpeg", probe ? "ffprobe.exe" : "ffmpeg.exe");
+        var executable = Path.Combine(RuntimeLocation.Codecs, probe ? "ffprobe.exe" : "ffmpeg.exe");
         var info = new ProcessStartInfo(executable)
         {
             CreateNoWindow = true,

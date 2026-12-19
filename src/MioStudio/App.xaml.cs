@@ -21,6 +21,10 @@ public partial class App : Application
         if (args is [Capture.CaptureWorker.Switch])
         {
             // This instance has no window, profile or single-instance mutex.
+#if MIO_FIRST_RUN
+            // The recorder is a fresh process. Never prompt or download inside it.
+            if (!Media.RuntimeLocation.TryActivateWorker()) { Shutdown(2); return; }
+#endif
             Shutdown(Task.Run(Capture.CaptureWorker.RunAsync).GetAwaiter().GetResult());
             return;
         }
@@ -62,8 +66,36 @@ public partial class App : Application
             }
         };
         SetTheme();
+#if MIO_FIRST_RUN
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        StartWithComponents(args);
+#else
+        ShowStudio(args);
+#endif
+    }
+
+#if MIO_FIRST_RUN
+    async void StartWithComponents(string[] args)
+    {
+        try
+        {
+            if (!await ComponentSetup.PrepareAsync()) { Shutdown(1); return; }
+            ShowStudio(args);
+        }
+        catch (Exception ex)
+        {
+            Log(ex);
+            MessageBox.Show(ex.Message, "MioStudio", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+#endif
+
+    void ShowStudio(string[] args)
+    {
         var studio = new StudioWindow();
         MainWindow = studio;
+        ShutdownMode = ShutdownMode.OnLastWindowClose;
         studio.Show();
         if (args.Length == 1 && File.Exists(args[0])) _ = studio.OpenAsync(args[0]);
     }

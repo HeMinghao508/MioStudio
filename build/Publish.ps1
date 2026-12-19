@@ -20,18 +20,13 @@ try {
         if (Test-Path -LiteralPath $path) { throw "Choose a fresh output directory. Already exists: $path" }
     }
 
-    & ./build/Get-FFmpeg.ps1
-    & ./build/Get-VCRuntime.ps1
     # A clean intermediate directory also keeps a developer's old CodeView record out of the PE.
     $scratch = Join-Path $root ('.tools/publish-' + [Guid]::NewGuid().ToString('N'))
-    & $dotnet publish src/MioStudio -c Release --self-contained true -r win-x64 --artifacts-path $scratch -o $out -p:RestoreLockedMode=true -p:DebugType=None -p:DebugSymbols=false
+    & $dotnet publish src/MioStudio -c Release --self-contained true -r win-x64 --artifacts-path $scratch -o $out -p:MioFirstRun=true -p:RestoreLockedMode=true -p:DebugType=None -p:DebugSymbols=false
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
-    foreach ($file in 'concrt140','msvcp140','msvcp140_1','vcruntime140','vcruntime140_1','vcomp140') {
-        Copy-Item -LiteralPath ".tools/vc-runtime/$file.dll" -Destination $out
-    }
     Copy-Item -LiteralPath 'README.md','README.en.md' -Destination $out
     $docs = [IO.Directory]::CreateDirectory((Join-Path $out 'docs')).FullName
-    foreach ($doc in 'USER_GUIDE.md','BUILD.md','motion-0.3.md','editing-0.4.md','editor-zh.webp','editor-en.webp') {
+    foreach ($doc in 'USER_GUIDE.md','BUILD.md','motion-0.3.md','editing-0.4.md','editor.png') {
         Copy-Item -LiteralPath "docs/$doc" -Destination $docs
     }
     & ./build/Verify-Distribution.ps1 -Directory $out

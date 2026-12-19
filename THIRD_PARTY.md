@@ -2,7 +2,7 @@
 
 本清单对应 Windows x64 构建。MioStudio 自有代码适用 [GPL-3.0-only](LICENSE)。第三方组件保留各自的许可和版权声明。品牌图标、壁纸和操作音效的独立授权见文末。
 
-应用的 NuGet 直接依赖、传递依赖、解析版本和内容哈希记录在 `src/MioStudio/packages.lock.json`。下表涵盖其中 9 个直接依赖和 7 个传递依赖，同一包在不同目标下仅计一次。随构建保留 `licenses/` 和 `ffmpeg/` 中的原文与声明，包括 [MIT 条款](https://opensource.org/license/mit)要求保留的版权及许可声明。
+应用的 NuGet 直接依赖、传递依赖、解析版本和内容哈希记录在 `src/MioStudio/packages.lock.json`。下表涵盖其中 9 个直接依赖和 7 个传递依赖，同一包在不同目标下仅计一次。随构建保留 `licenses/` 中的原文与声明，包括 [MIT 条款](https://opensource.org/license/mit)要求保留的版权及许可声明。
 
 ## NuGet 与原生组件
 
@@ -53,9 +53,9 @@ ScreenRecorderLib 的原生代码还使用 [Niels Lohmann 的 fifo_map](https://
 
 ### Visual C++ 运行库
 
-安装版和便携版使用 Microsoft Visual C++ 14.53.37101.0 x64 Release 运行库，来源为 Visual Studio 2026 18.13.2 stable 的 `Microsoft.VC.14.53.CRT.Redist.X64.base.vsix`。应用目录包含 `concrt140.dll`、`msvcp140.dll`、`msvcp140_1.dll`、`vcruntime140.dll`、`vcruntime140_1.dll` 和 `vcomp140.dll`。包地址与文件 SHA-256 见 `build/Get-VCRuntime.ps1`。采用[应用本地部署](https://learn.microsoft.com/en-us/cpp/windows/choosing-a-deployment-method?view=msvc-170)，更新时需一并维护。
+安装版和便携版均在首次运行时直接从 Microsoft 下载并校验 Microsoft Visual C++ 14.53.37101.0 x64 Release 运行库，来源为 Visual Studio 2026 18.13.2 stable 的 `Microsoft.VC.14.53.CRT.Redist.X64.base.vsix`。仅向版本化的用户组件缓存解出 `concrt140.dll`、`msvcp140.dll`、`msvcp140_1.dll`、`vcruntime140.dll`、`vcruntime140_1.dll` 和 `vcomp140.dll`。下载地址与压缩包和成员 SHA-256 见 `src/MioStudio/Media/RuntimeComponents.cs` 及开发用 `build/Get-VCRuntime.ps1`。采用[应用本地部署](https://learn.microsoft.com/en-us/cpp/windows/choosing-a-deployment-method?view=msvc-170)，更新时需一并维护。
 
-**再分发资格尚待确认。** 对外提供含运行库的安装包或便携包前，发布者应按实际获得的 [Visual Studio 许可](https://visualstudio.microsoft.com/license-terms/)及 [Visual Studio 2026 可分发文件清单](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)确认授权资格，逐项核对未修改的 `VC/Redist` 运行库文件，并核实 GPLv3 第 1 节系统库例外的适用性。文件签名和哈希只能帮助验证来源与完整性。不要从系统目录复制 DLL 或分发调试运行库。
+**发行包不附带上述六个文件。** 如果自行改为对外提供含这些运行库的安装包或便携包，发布者应按实际获得的 [Visual Studio 许可](https://visualstudio.microsoft.com/license-terms/)及 [Visual Studio 2026 可分发文件清单](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)确认授权资格，逐项核对未修改的 `VC/Redist` 运行库文件，并核实 GPLv3 第 1 节系统库例外的适用性。文件签名和哈希只能帮助验证来源与完整性。不要从系统目录复制 DLL 或分发调试运行库。
 
 ### 安装器
 
@@ -63,17 +63,17 @@ ScreenRecorderLib 的原生代码还使用 [Niels Lohmann 的 fifo_map](https://
 
 ## FFmpeg 与 FFprobe
 
-构建时执行 `build/Get-FFmpeg.ps1`，从 [Gyan Windows builds](https://www.gyan.dev/ffmpeg/builds/) 获取 [FFmpeg 9.1 essentials 配套压缩包](https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip)，校验以下 SHA-256 后，仅解出未修改的 `ffmpeg.exe`、`ffprobe.exe`、`LICENSE`、`README.txt`，并写入 `SOURCE.txt`。
+首次运行发行版或开发时执行 `build/Get-FFmpeg.ps1`，从 [Gyan Windows builds](https://www.gyan.dev/ffmpeg/builds/) 获取 [FFmpeg 9.1 essentials 配套压缩包](https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip)，校验以下 SHA-256 后，仅解出未修改的 `ffmpeg.exe`、`ffprobe.exe`、`LICENSE`、`README.txt`，并写入 `SOURCE.txt`。
 
 ```text
 b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd
 ```
 
-本地缓存目录为 `.tools/ffmpeg/`，构建目标为应用目录下的 `ffmpeg/`。这两个工具作为独立命令行进程运行，经标准流传递帧、音频和元数据。应用不加载 FFmpeg 动态库。Gyan 将该静态构建标为 GPLv3，启用 libx264、libx265、libvpx 和 librubberband 等组件。完整许可证见分发目录的 `ffmpeg/LICENSE`，编译选项、所含组件与来源见 `ffmpeg/README.txt`、`ffmpeg/SOURCE.txt` 和 [FFmpeg 对应源版本](https://github.com/FFmpeg/FFmpeg/commit/74e4393595)。
+开发用文件位于 `.tools/ffmpeg/`。发行版首次启动时将工具与许可存入用户组件缓存，安装版和便携版均不含这些文件。这两个工具作为独立命令行进程运行，经标准流传递帧、音频和元数据。应用不加载 FFmpeg 动态库。Gyan 将该静态构建标为 GPLv3，启用 libx264、libx265、libvpx 和 librubberband 等组件。完整许可证见本地组件缓存的 `ffmpeg/LICENSE`，编译选项、所含组件与来源见 `ffmpeg/README.txt`、`ffmpeg/SOURCE.txt` 和 [FFmpeg 对应源版本](https://github.com/FFmpeg/FFmpeg/commit/74e4393595)。
 
-**含 FFmpeg 的安装版和便携版暂不能认定为已具备公开分发条件。** 经检查，上述 ZIP 与本地构建均未提供完整对应源码。按 [GPLv3 第 1、6 节](https://opensource.org/license/gpl-3.0)，公开下载前需核对与二进制实际匹配的 FFmpeg 和相关非系统依赖源码、补丁、构建与安装脚本及各组件声明。采用第 6(d) 项时，应在二进制下载处清楚标明对应源码的等效免费获取方式，并确保其持续可用。仅附主仓库链接、编译配置或上游二进制下载地址无法覆盖这些材料。另请核对[上游对编解码器和专利的说明](https://ffmpeg.org/legal.html)与目标地区的要求。
+**如需另行分发 FFmpeg 二进制，请先核实对应源码。** 经检查，上述 ZIP 与本地构建均未提供完整对应源码。按 [GPLv3 第 1、6 节](https://opensource.org/license/gpl-3.0)，公开下载前需核对与二进制实际匹配的 FFmpeg 和相关非系统依赖源码、补丁、构建与安装脚本及各组件声明。采用第 6(d) 项时，应在二进制下载处清楚标明对应源码的等效免费获取方式，并确保其持续可用。仅附主仓库链接、编译配置或上游二进制下载地址无法覆盖这些材料。另请核对[上游对编解码器和专利的说明](https://ffmpeg.org/legal.html)与目标地区的要求。
 
-源项目中的 `build/Verify-Distribution.ps1` 可检查解压文件的 SHA-256、来源记录和随包声明。它只检查文件完整性，不能证明对应源码已提供或素材已获公开授权。
+源项目中的 `build/Verify-Distribution.ps1` 可用 `-FFmpegOnly` 检查工具的 SHA-256、来源记录和声明。默认模式会拒绝内含此组件的发行目录。它只检查文件完整性，不能证明对应源码已提供或素材已获公开授权。
 
 ## 素材与公开范围
 

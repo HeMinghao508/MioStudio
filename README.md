@@ -4,7 +4,7 @@
 
 MioStudio 是一款面向 **Windows 11 x64** 的录屏与视频编辑器。录制一次软件操作，之后还可以改变镜头跟随的位置、调整光标轨迹、重新安排解说节奏，再导出 MP4 或 GIF。界面支持简体中文和英文、深色和浅色主题。
 
-[![MioStudio 编辑器，左侧为字幕和口播工具，中间是录屏预览，右侧为画布设置，下方是多轨时间轴](docs/editor-zh.webp)](https://heminghao508.github.io/MioStudio-Website/)
+[![MioStudio 编辑器，左侧为字幕和口播工具，中间是录屏预览，右侧为画布与背景设置，下方是多轨时间轴](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/)
 
 ## 用示例试一遍
 
@@ -24,7 +24,9 @@ MioStudio 是一款面向 **Windows 11 x64** 的录屏与视频编辑器。录�
 | 安装版 | 运行 `MioStudio-0.7.69-win-x64-setup.exe`，从开始菜单启动 | 设置位于 `%APPDATA%\MioStudio`，录制位于 `%USERPROFILE%\Videos\MioStudio` |
 | 便携版 | 将 `MioStudio-0.7.69-win-x64-portable.zip` 完整解压到可写目录，保留 `portable.flag`，运行 `MioStudio.exe` | 程序旁的 `UserData`，录制位于 `UserData\Videos` |
 
-两个版本均包含 .NET 10 桌面运行时、所需的原生 x64 组件与 FFmpeg。需要可交互的 Windows 桌面、系统媒体功能和显卡驱动。语音模型按需下载并校验，转写和停顿检测在本机运行。
+两个版本均包含 .NET 10 桌面运行时。**首次启动需要联网下载约 123 MB**。MioStudio 从 Gyan 获取 FFmpeg 9.1 和 FFprobe，从 Microsoft 获取 Visual C++ x64 运行库，逐一校验 SHA-256 后加载。下载失败时可重试。组件完整时可离线录制、编辑和导出。
+
+安装版的组件保存在 `%LOCALAPPDATA%\MioStudio\Components`，便携版保存在 `UserData\Components`。请使用有写入权限的目录。需要 Windows 桌面、系统媒体功能和可用的显卡驱动。语音模型另行按需下载，转写和停顿检测在本机运行。
 
 **本版文件未做发布者数字签名。** 在下载目录用 PowerShell 运行下方命令，将结果与同一版本 `SHA256SUMS.txt` 中对应文件的值逐位核对。校验值用于检查文件完整性。
 
