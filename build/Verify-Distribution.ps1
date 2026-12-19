@@ -66,14 +66,8 @@ if (!$FFmpegOnly) {
         'libSkiaSharp.dll','runtimes/win-x64/whisper.dll','MioStudio.runtimeconfig.json') {
         if (!(Test-Path -LiteralPath (Join-Path $base $file) -PathType Leaf)) { throw "Missing $file" }
     }
-    $documents = @('README.md','README.en.md','LICENSE','docs/USER_GUIDE.md','docs/BUILD.md','docs/motion-0.3.md','docs/editing-0.4.md')
+    $documents = @('README.md','README.en.md','LICENSE','docs/USER_GUIDE.md','docs/BUILD.md','docs/motion-0.3.md','docs/editing-0.4.md','docs/editor-zh.webp','docs/editor-en.webp')
     foreach ($file in $documents) {
-        if ($file -in 'README.md','README.en.md') {
-            $expected = [IO.File]::ReadAllText((Join-Path $root $file)).Replace('](assets/Tour/cover.jpg)', '](Tour/cover.jpg)')
-            $hash = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($expected))
-            Assert-MioFileHash (Join-Path $base $file) ([Convert]::ToHexString($hash))
-            continue
-        }
         Assert-MioFileHash (Join-Path $base $file) (Get-FileHash -LiteralPath (Join-Path $root $file)).Hash
     }
     $interop = Join-Path $base 'TerraFX.Interop.Windows.dll'

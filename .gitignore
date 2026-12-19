@@ -78,6 +78,8 @@ credentials*.json
 !/assets/Tour/示例工程.mp4
 !/assets/Tour/camera.png
 !/assets/Tour/cover.jpg
+!/docs/editor-zh.webp
+!/docs/editor-en.webp
 
 # Keep the private development history and the separate website in place.
 # Its real recordings and Pages workflow have a separate publication review.

@@ -1,10 +1,10 @@
 # MioStudio
 
-**简体中文** · [English](README.en.md)　|　[获取 Windows 版](https://github.com/xidwjkruefdj-ops/MioStudio/releases) · [使用指南](docs/USER_GUIDE.md) · [构建指南](docs/BUILD.md)
+**简体中文** · [English](README.en.md)　|　[官网](https://heminghao508.github.io/MioStudio-Website/) · [获取 Windows 版](https://github.com/HeMinghao508/MioStudio/releases) · [使用指南](docs/USER_GUIDE.md) · [构建指南](docs/BUILD.md)
 
 MioStudio 是一款面向 **Windows 11 x64** 的录屏与视频编辑器。录制一次软件操作，之后还可以改变镜头跟随的位置、调整光标轨迹、重新安排解说节奏，再导出 MP4 或 GIF。界面支持简体中文和英文、深色和浅色主题。
 
-![随附示例工程的导出画面，镜头放大了表格中的格式菜单，左下角显示小窗](assets/Tour/cover.jpg)
+[![MioStudio 编辑器，左侧为字幕和口播工具，中间是录屏预览，右侧为画布设置，下方是多轨时间轴](docs/editor-zh.webp)](https://heminghao508.github.io/MioStudio-Website/)
 
 ## 用示例试一遍
 
@@ -37,7 +37,7 @@ Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.69-win-x64-portable.zip
 
 - `.miostudio` 保存剪辑参数和素材引用。请一起保留录屏、`.miopointer` 轨迹、麦克风音轨、摄像头视频和外部素材。另存工程不会复制这些文件。要分享成片，请从编辑器导出。
 - **输入密码前请暂停录制。** 默认会保存常用快捷键的键名及普通按键时序。「显示所有按键」会额外记录键名，并在下次录制时沿用。隐藏按键、裁切画面或加模糊层都不会清除原始素材中的信息。
-- 分享便携版时请使用原始压缩包。提交[问题反馈](https://github.com/xidwjkruefdj-ops/MioStudio/issues)时，请提供应用版本、Windows 版本、复现步骤和预期结果，先移除路径、设备标识及截图中的个人信息。
+- 分享便携版时请使用原始压缩包。提交[问题反馈](https://github.com/HeMinghao508/MioStudio/issues)时，请提供应用版本、Windows 版本、复现步骤和预期结果，先移除路径、设备标识及截图中的个人信息。
 
 ## 从源码运行
 

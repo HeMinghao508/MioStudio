@@ -1,10 +1,10 @@
 # MioStudio
 
-[简体中文](README.md) · **English**　|　[Windows releases](https://github.com/xidwjkruefdj-ops/MioStudio/releases) · [User guide (Chinese)](docs/USER_GUIDE.md) · [Build guide (Chinese)](docs/BUILD.md)
+[简体中文](README.md) · **English**　|　[Website](https://heminghao508.github.io/MioStudio-Website/en/) · [Windows releases](https://github.com/HeMinghao508/MioStudio/releases) · [User guide (Chinese)](docs/USER_GUIDE.md) · [Build guide (Chinese)](docs/BUILD.md)
 
 MioStudio is a screen recorder and video editor for **Windows 11 x64**. Record a walkthrough, then decide where to zoom, how the pointer moves and how long to pause between sentences. Export the finished walkthrough as an MP4 or GIF. The interface supports English and Simplified Chinese, with light and dark themes.
 
-![A frame from the included sample with a zoom on the spreadsheet’s Format menu and a picture-in-picture overlay](assets/Tour/cover.jpg)
+[![MioStudio with a screen recording in the preview, caption and speech tools, canvas controls and a multitrack timeline](docs/editor-en.webp)](https://heminghao508.github.io/MioStudio-Website/en/)
 
 ## Try the sample
 
@@ -37,7 +37,7 @@ Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.69-win-x64-portable.zip
 
 - A `.miostudio` project stores edits and references to media. Keep the recording, `.miopointer` track, microphone audio, webcam video and imported assets together. **Save As** does not copy these files. Export from the editor to share the finished video.
 - **Pause recording before entering passwords.** By default, MioStudio stores the names of common shortcuts and the timing of ordinary keystrokes. Showing all keys records additional key names and stays enabled across sessions until you turn it off. Hiding the overlay, trimming or blurring a clip leaves the source files intact.
-- Share the original portable ZIP to keep your own data private. When [reporting an issue](https://github.com/xidwjkruefdj-ops/MioStudio/issues), include the app and Windows versions, steps to reproduce and the expected result. Remove personal paths, device identifiers and sensitive details from screenshots.
+- Share the original portable ZIP to keep your own data private. When [reporting an issue](https://github.com/HeMinghao508/MioStudio/issues), include the app and Windows versions, steps to reproduce and the expected result. Remove personal paths, device identifiers and sensitive details from screenshots.
 
 ## Build from source
 

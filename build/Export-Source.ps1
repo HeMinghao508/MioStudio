@@ -23,7 +23,7 @@ $secrets = @(
 )
 foreach ($path in $files) {
     if (!$seen.Add($path) -or $path -match '(?:^|/)(?:\.{1,2}|\.git|\.tools|bin|obj|artifacts|UserData|website|\.env[^/]*)(?:/|$)|[:\\*?]' -or
-        [IO.Path]::IsPathRooted($path) -or $path -notmatch '^(?:\.gitignore|\.gitattributes|LICENSE|README(?:\.en)?\.md|THIRD_PARTY\.md|licenses/[\w.-]+\.txt|(?:src|tests|build|docs)/.+\.(?:cs|csproj|xaml|props|manifest|ps1|iss|md|txt)|src/MioStudio/(?:MioStudio\.ico|packages\.lock\.json)|src/MioStudio/Assets/Wallpapers/(?:Thumbs/)?\w+\.jpg|assets/Sounds/[\w-]+\.pcm|assets/Tour/(?:cover\.jpg|camera\.png|示例工程\.(?:mp4|miopointer|miostudio)))$') {
+        [IO.Path]::IsPathRooted($path) -or $path -notmatch '^(?:\.gitignore|\.gitattributes|LICENSE|README(?:\.en)?\.md|THIRD_PARTY\.md|docs/editor-(?:zh|en)\.webp|licenses/[\w.-]+\.txt|(?:src|tests|build|docs)/.+\.(?:cs|csproj|xaml|props|manifest|ps1|iss|md|txt)|src/MioStudio/(?:MioStudio\.ico|packages\.lock\.json)|src/MioStudio/Assets/Wallpapers/(?:Thumbs/)?\w+\.jpg|assets/Sounds/[\w-]+\.pcm|assets/Tour/(?:cover\.jpg|camera\.png|示例工程\.(?:mp4|miopointer|miostudio)))$') {
         throw "Not an approved source path: $path"
     }
     $file = Get-Item -LiteralPath (Join-Path $root $path) -Force
@@ -31,7 +31,7 @@ foreach ($path in $files) {
     for ($parent = $file; $parent.FullName -ne $root; $parent = Get-Item -LiteralPath (Split-Path -Parent $parent.FullName) -Force) {
         if ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked source: $path" }
     }
-    if ($file.Extension -in '.jpg','.png','.ico','.pcm','.mp4','.miopointer') { continue }
+    if ($file.Extension -in '.jpg','.webp','.png','.ico','.pcm','.mp4','.miopointer') { continue }
     $text = [IO.File]::ReadAllText($file.FullName)
     foreach ($pattern in $secrets) {
         if ($text -match $pattern) { throw "Inspect possible private data in $path" }

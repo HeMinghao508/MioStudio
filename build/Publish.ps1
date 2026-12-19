@@ -29,13 +29,9 @@ try {
     foreach ($file in 'concrt140','msvcp140','msvcp140_1','vcruntime140','vcruntime140_1','vcomp140') {
         Copy-Item -LiteralPath ".tools/vc-runtime/$file.dll" -Destination $out
     }
-    # The sample lives under assets/Tour in the repository and Tour in the app.
-    foreach ($readme in 'README.md','README.en.md') {
-        $text = [IO.File]::ReadAllText((Join-Path $root $readme)).Replace('](assets/Tour/cover.jpg)', '](Tour/cover.jpg)')
-        [IO.File]::WriteAllText((Join-Path $out $readme), $text)
-    }
+    Copy-Item -LiteralPath 'README.md','README.en.md' -Destination $out
     $docs = [IO.Directory]::CreateDirectory((Join-Path $out 'docs')).FullName
-    foreach ($doc in 'USER_GUIDE.md','BUILD.md','motion-0.3.md','editing-0.4.md') {
+    foreach ($doc in 'USER_GUIDE.md','BUILD.md','motion-0.3.md','editing-0.4.md','editor-zh.webp','editor-en.webp') {
         Copy-Item -LiteralPath "docs/$doc" -Destination $docs
     }
     & ./build/Verify-Distribution.ps1 -Directory $out

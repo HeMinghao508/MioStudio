@@ -32,6 +32,8 @@ build/Test.ps1
 build/Verify-Distribution.ps1
 docs/BUILD.md
 docs/editing-0.4.md
+docs/editor-en.webp
+docs/editor-zh.webp
 docs/motion-0.3.md
 docs/USER_GUIDE.md
 LICENSE
