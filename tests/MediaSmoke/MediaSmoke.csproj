@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../src/MioStudio/Assets/Wallpapers/Wallpapers.props" />
+  <Import Project="../../src/MioStudio/Assets/Media.props" />
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Compile Include="../../src/MioStudio/Core/*.cs" />
+    <Compile Include="../../src/MioStudio/Media/*.cs" />
+    <Compile Include="../../src/MioStudio/Rendering/*.cs" />
+    <Compile Include="../../src/MioStudio/Transcription/Speech.cs" />
+    <PackageReference Include="Whisper.net" />
+    <PackageReference Include="Whisper.net.Runtime" />
+    <PackageReference Include="TerraFX.Interop.Windows" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="NAudio.WinMM" />
+    <PackageReference Include="NWaves" />
+  </ItemGroup>
+</Project>

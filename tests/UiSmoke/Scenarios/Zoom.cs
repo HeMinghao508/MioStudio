@@ -1,0 +1,88 @@
+using System.Windows;
+using System.Windows.Controls;
+using MioStudio.Media;
+using MioStudio.Core;
+using MioStudio.UI;
+
+sealed partial class UiScenarios
+{
+    async Task ExportZoomDemoAsync()
+    {
+        // A reproducible timing review using the synthetic tour, with
+        // a short pulse, a constant-scale pan and a three-way blend.
+        var demo = Project().WithMotion(MotionMode.Smooth) with
+        {
+            Camera = new(Connect: true, Motion: MotionMode.Smooth),
+            Annotations = [], Pointer = PointerTrack.Empty,
+            Zooms = [
+                new(1.1, 1.4, 1.65f, .47f, .43f, false),
+                new(3.75, 5.4, 1.8f, .36f, .5f, false),
+                new(5.45, 6.85, 1.8f, .76f, .5f, false),
+                new(6.9, 7.17, 2.2f, .58f, .48f, false),
+                new(7.21, 9.9, 1.55f, .43f, .52f, false)
+            ],
+            Captions = [
+                new(.27, 3.15, "短镜头   ·   图层时长 0.30 秒"),
+                new(3.6, 6.48, "同倍率平移   ·   间隔 0.05 秒"),
+                new(6.57, 9.94, "连续变焦   ·   中间镜头 0.27 秒")
+            ]
+        };
+        var movie = Path.Combine(folder, "ZoomMotion.mp4");
+        await Exporter.ExportAsync(demo, movie, 1280, 800, 60, 2, new Progress<double>(), default);
+        CheckThat(File.Exists(movie), "Export short and adjacent zoom demo");
+    }
+
+    Button ZoomButton(string text) =>
+        Buttons(Value<ContentControl>("inspector")).Single(b => b.Content is TextBlock t && t.Text == text);
+
+    async Task CheckZoomAndFramingAsync()
+    {
+        Tab("Settings");
+        Toggle("预览安全区");
+        Run("Reveal",Lane.Zoom,0);
+        CheckThat(Slots()==0,"No annotation slots on lens panel");
+        var originalLens = Project().Zooms[0];
+        var neighbor = Project().Zooms[1];
+        foreach(float factor in new[]{1.25f, 1.5f, 2f, 2.5f, 3f, 4f})
+        {
+            Toggle($"{factor:0.##}×");
+            CheckThat(Project().Zooms[0]==(originalLens with {Scale=factor}) && Project().Zooms[1]==neighbor,
+                $"Change only the selected zoom scale to {factor:0.##}x");
+        }
+        Run("Travel",false);
+        CheckThat(Project().Zooms[0].Scale==3, "One-click magnification has its own undo step");
+        for (int j=0;j<5;j++) Run("Travel",false);
+        Run("Reveal",Lane.Zoom,0);
+        CheckThat(Project().Zooms[0]==originalLens, "Restore original zoom and timing");
+        var zoomPanel=(Grid)Value<ContentControl>("inspector").Content;
+        var zoomContent=(StackPanel)zoomPanel.Children.OfType<ScrollViewer>().Single().Content;
+        var magnification=zoomContent.Children.OfType<StackPanel>().SelectMany(p=>p.Children.OfType<Slider>())
+            .Single(b=>Name(b)=="缩放倍率");
+        magnification.Value=1.75;
+        CheckThat(Project().Zooms[0].Scale==1.75f && ZoomButton("1.25×").Background==ZoomButton("1.5×").Background,
+            "Fine zoom adjustments clear preset selection");
+        magnification.Value=1.25;
+        CheckThat(Project().Zooms[0].Scale==1.25f && ZoomButton("1.25×").Background!=ZoomButton("1.5×").Background,
+            "Slider selects matching zoom preset");
+        Run("Travel",false);
+        Run("Reveal",Lane.Zoom,0);
+        Run("Seek",4.98,true);
+        await Task.Delay(460);
+        await Save("Lens");
+        Tab("Settings");
+        Toggle("预览安全区");
+        Run("Reveal",Lane.Zoom,0);
+        Run("SetZoomMode",false);
+        var lens=Project().Zooms[0];
+        CheckThat(lens.X==.5f && lens.Y==.5f && !lens.Follow,"manual lens centered");
+        Run("BeginCanvas",new Point(.45,.47),false);
+        Run("DragCanvas",new Point(.60,.58));
+        CheckThat(Project().Zooms[0]==lens,"framing remains a draft");
+        Run("EndCanvas",new Point(.60,.58));
+        CheckThat(Project().Zooms[0].X>.64 && Project().Zooms[0].Y>.60,"manual frame follows drag with grab offset");
+        await Save("Framing");
+        Run("Travel",false);
+        CheckThat(!Project().Zooms[0].Follow, "manual focus");
+        Run("Travel",false);
+    }
+}

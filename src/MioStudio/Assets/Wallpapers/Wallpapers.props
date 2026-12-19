@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup>
+    <_Wallpaper Include="Afterglow;Aurora;BlueSilk;Daybreak;DeepSea;Midnight;NightDunes;RoseMist;Sunrise;VioletVale" />
+    <EmbeddedResource Include="@(_Wallpaper->'$(MSBuildThisFileDirectory)%(Identity).jpg')" LogicalName="MioStudio.Wallpapers.%(Filename).jpg" />
+    <EmbeddedResource Include="@(_Wallpaper->'$(MSBuildThisFileDirectory)Thumbs/%(Identity).jpg')" LogicalName="MioStudio.Thumbs.%(Filename).jpg" />
+  </ItemGroup>
+</Project>

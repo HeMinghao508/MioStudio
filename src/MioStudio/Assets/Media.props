@@ -1,0 +1,8 @@
+<Project>
+  <ItemGroup>
+    <_Cue Include="classic-down;classic-up;keyboard-1;keyboard-2;keyboard-3;keyboard-4;mechanical-down;mechanical-up" />
+    <EmbeddedResource Include="@(_Cue->'$(MSBuildThisFileDirectory)../../../assets/Sounds/%(Identity).pcm')" LogicalName="MioStudio.Sounds.%(Filename).pcm" />
+    <_Codec Include="ffmpeg.exe;ffprobe.exe;LICENSE;README.txt;SOURCE.txt" />
+    <Content Include="@(_Codec->'$(MSBuildThisFileDirectory)../../../.tools/ffmpeg/%(Identity)')" Link="ffmpeg/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

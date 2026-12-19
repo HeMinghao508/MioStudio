@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Assets/Wallpapers/Wallpapers.props" />
+  <Import Project="Assets/Media.props" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platform>x64</Platform>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.7.69</Version>
+    <Company>He Mio</Company>
+    <Authors>He Mio</Authors>
+    <Copyright>Copyright © 2026 He Mio</Copyright>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>MioStudio</Product>
+    <ApplicationIcon>MioStudio.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Resource Include="MioStudio.ico" />
+    <InternalsVisibleTo Include="UiSmoke" />
+    <InternalsVisibleTo Include="CaptureSmoke" />
+    <InternalsVisibleTo Include="TimelineTests" />
+    <InternalsVisibleTo Include="MenuTests" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+    <PackageReference Include="ScreenRecorderLib" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="TerraFX.Interop.Windows" />
+    <PackageReference Include="NAudio.WinMM" />
+    <PackageReference Include="NAudio.Wasapi" />
+    <PackageReference Include="NWaves" />
+    <PackageReference Include="Whisper.net" />
+    <PackageReference Include="Whisper.net.Runtime" />
+    <Content Include="../../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../THIRD_PARTY.md" Link="THIRD_PARTY.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <_Tour Include="cover.jpg;camera.png;示例工程.miopointer;示例工程.miostudio;示例工程.mp4" />
+    <Content Include="@(_Tour->'../../assets/Tour/%(Identity)')" Link="Tour/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="FilterReleaseSymbols" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <!-- Native import libraries are only used when linking C/C++ clients. -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb' Or '%(ResolvedFileToPublish.Extension)' == '.lib'
+          Or '%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'ScreenRecorderLib.xml'
+          Or $([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '^runtimes[\\/]win-(arm64|x86)[\\/]'))" />
+    </ItemGroup>
+  </Target>
+</Project>

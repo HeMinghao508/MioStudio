@@ -1,0 +1,344 @@
+{
+  "Version": 1,
+  "Source": "./示例工程.mp4",
+  "Width": 2560,
+  "Height": 1600,
+  "Fps": 60,
+  "SourceDuration": 21.716666666666665,
+  "HasAudio": false,
+  "SystemAudio": false,
+  "Volume": 1,
+  "SourceMuted": false,
+  "Microphone": null,
+  "Clips": [
+    {
+      "In": 0.0,
+      "Out": 4.893338949919226,
+      "Speed": 1.5
+    },
+    {
+      "In": 4.9,
+      "Out": 15.460765417339795,
+      "Speed": 1
+    },
+    {
+      "In": 15.466666666666667,
+      "Out": 16.931903753365646,
+      "Speed": 1
+    },
+    {
+      "In": 16.933333333333334,
+      "Out": 21.71608868551426,
+      "Speed": 4
+    }
+  ],
+  "Audio": [],
+  "Zooms": [
+    {
+      "Start": 9.312284282390955,
+      "End": 15.288228470651585,
+      "Scale": 2,
+      "X": 0.4933594,
+      "Y": 0.384375,
+      "Follow": true,
+      "Transition": 1.522575,
+      "ExitTransition": null
+    },
+    {
+      "Start": 0.27645982767905225,
+      "End": 3.566331777059773,
+      "Scale": 2,
+      "X": 0.5523118,
+      "Y": 0.48264578,
+      "Follow": true,
+      "Transition": 1.522575,
+      "ExitTransition": null
+    },
+    {
+      "Start": 5.059214846526656,
+      "End": 8.971532277867528,
+      "Scale": 1.8,
+      "X": 0.3167335,
+      "Y": 0.48179588,
+      "Follow": false,
+      "Transition": 1.522575,
+      "ExitTransition": null
+    }
+  ],
+  "Captions": [
+    {
+      "Start": 4.644525105008078,
+      "End": 8.971532277867528,
+      "Text": "Motion Blur\r\nSpotlight\r\nAuto Zoom\r\nShadows\r\nSeamless Cuts"
+    }
+  ],
+  "Annotations": [
+    {
+      "Start": 5.639780484652666,
+      "End": 9.109762191707054,
+      "Kind": "spotlight",
+      "Text": "",
+      "X": 0.5,
+      "Y": 0.5,
+      "Width": 0.2652987,
+      "Height": 0.33886296,
+      "Color": "#FFCE53",
+      "Animate": true,
+      "Size": 2,
+      "ReverseX": false,
+      "ReverseY": false,
+      "Rounded": false,
+      "Glow": 0,
+      "Shadow": 0,
+      "ShadowSoftness": 6,
+      "ShadowDistance": 6,
+      "Spot": {
+        "Shape": "circle",
+        "Follow": true,
+        "Darkness": 0.5245614,
+        "Feather": 0.3879594,
+        "Speed": 0.35
+      },
+      "OriginalFrame": {
+        "Aspect": 1.6,
+        "X": 0.5,
+        "Y": 0.5,
+        "Width": 0.26096952,
+        "Height": 0.4,
+        "Padding": 0.087166205
+      }
+    },
+    {
+      "Start": 3.566331777059773,
+      "End": 5.833302364028002,
+      "Kind": "rect",
+      "Text": "",
+      "X": 0.322913,
+      "Y": 0.5132676,
+      "Width": 0.11583556,
+      "Height": 0.22552522,
+      "Color": "#FFCE53",
+      "Animate": true,
+      "Size": 3,
+      "ReverseX": false,
+      "ReverseY": true,
+      "Rounded": false,
+      "Glow": 0.51,
+      "Shadow": 1,
+      "ShadowSoftness": 3,
+      "ShadowDistance": 1.5,
+      "Spot": null,
+      "OriginalFrame": {
+        "Aspect": 1,
+        "X": 0.2909633,
+        "Y": 0.511746,
+        "Width": 0.1367344,
+        "Height": 0.19966054,
+        "Padding": 0.087166205
+      }
+    },
+    {
+      "Start": 10.477827469036079,
+      "End": 13.477827469036079,
+      "Kind": "rect",
+      "Text": "",
+      "X": 0.31347457,
+      "Y": 0.2422254,
+      "Width": 0.038419813,
+      "Height": 0.023051891,
+      "Color": "#649DFF",
+      "Animate": true,
+      "Size": 3,
+      "ReverseX": false,
+      "ReverseY": true,
+      "Rounded": false,
+      "Glow": 0.42,
+      "Shadow": 0.63,
+      "ShadowSoftness": 2.5,
+      "ShadowDistance": 2,
+      "Spot": null,
+      "OriginalFrame": {
+        "Aspect": 1,
+        "X": 0.279822,
+        "Y": 0.27178863,
+        "Width": 0.045351446,
+        "Height": 0.020408154,
+        "Padding": 0.087166205
+      }
+    },
+    {
+      "Start": 11.694250710823908,
+      "End": 14.18238915993538,
+      "Kind": "rect",
+      "Text": "",
+      "X": 0.39494762,
+      "Y": 0.33774474,
+      "Width": 0.20106384,
+      "Height": 0.02134437,
+      "Color": "#649DFF",
+      "Animate": true,
+      "Size": 4,
+      "ReverseX": false,
+      "ReverseY": true,
+      "Rounded": false,
+      "Glow": 0.41,
+      "Shadow": 0.57,
+      "ShadowSoftness": 1.5,
+      "ShadowDistance": 1.5,
+      "Spot": null,
+      "OriginalFrame": {
+        "Aspect": 1,
+        "X": 0.37599427,
+        "Y": 0.35635322,
+        "Width": 0.2373394,
+        "Height": 0.01889646,
+        "Padding": 0.087166205
+      }
+    },
+    {
+      "Start": 0.11058393107162091,
+      "End": 15.288228470651585,
+      "Kind": "blur",
+      "Text": "",
+      "X": 0.38404858,
+      "Y": 0.19093104,
+      "Width": 0.37962973,
+      "Height": 0.01946816,
+      "Color": "#FFCE53",
+      "Animate": true,
+      "Size": 2,
+      "ReverseX": false,
+      "ReverseY": true,
+      "Rounded": false,
+      "Glow": 0,
+      "Shadow": 0,
+      "ShadowSoftness": 6,
+      "ShadowDistance": 6,
+      "Spot": null,
+      "OriginalFrame": {
+        "Aspect": 1,
+        "X": 0.36312884,
+        "Y": 0.22637704,
+        "Width": 0.44812182,
+        "Height": 0.017235428,
+        "Padding": 0.087166205
+      }
+    }
+  ],
+  "Scene": {
+    "Aspect": 1.3333333333333333,
+    "Background": "wallpaper",
+    "Color": "#FF93C2",
+    "Color2": "#5ABFFF",
+    "ImagePath": null,
+    "Wallpaper": "Sunrise",
+    "Padding": 0.1502648,
+    "Radius": 15,
+    "Shadow": 0.7602996,
+    "PhysicalShadow": true,
+    "LightAngle": 317,
+    "ShadowLength": 35,
+    "Softness": 1.9203496,
+    "Border": true,
+    "BorderColor": "#979797",
+    "BorderWidth": 1.3,
+    "BorderOpacity": 0.69,
+    "CropLeft": 0.0045072115,
+    "CropRight": 0.18822803,
+    "CropTop": 0.02407075,
+    "CropBottom": 0.0072115385,
+    "CropAspect": 1.3333333333333333
+  },
+  "Cursor": {
+    "Visible": true,
+    "Style": "tahoe",
+    "Shadow": true,
+    "Size": 3.5,
+    "Smooth": 0.63,
+    "Blur": 0.35,
+    "Effect": "none",
+    "ShowKeys": false,
+    "UseReal": true,
+    "OriginalPrimary": false,
+    "FilterChanges": true,
+    "Sharpness": 0.56,
+    "Press": 0.62,
+    "PressDurationMs": 335,
+    "Sway": 1,
+    "Library": []
+  },
+  "Shortcuts": {
+    "Animation": "dissolve",
+    "Position": "auto",
+    "Size": 1,
+    "Hold": 1,
+    "IslandStroke": true,
+    "IslandColor": "#39393C"
+  },
+  "Sounds": {
+    "Mouse": true,
+    "Keyboard": false,
+    "Preset": "classic",
+    "MouseVolume": 1,
+    "KeyboardVolume": 0.8
+  },
+  "Webcam": {
+    "Path": null,
+    "Duration": 21.716666666666665,
+    "Keys": [
+      {
+        "Time": 0,
+        "Placement": {
+          "X": 0,
+          "Y": 1,
+          "Size": 0.36
+        }
+      }
+    ],
+    "Replacement": {
+      "Path": "./camera.png",
+      "Duration": 0,
+      "Fps": 0
+    },
+    "Visible": true,
+    "Margin": 26,
+    "Roundness": 0.47,
+    "Outline": {
+      "Enabled": false,
+      "Width": 1.5,
+      "Opacity": 1,
+      "Color": "#67676B"
+    },
+    "Mirror": false,
+    "PhysicalShadow": true,
+    "AvoidCursor": true,
+    "Shrink": 0.35,
+    "Blur": 2,
+    "LightAngle": 304,
+    "Softness": 2,
+    "Shadow": 0.46,
+    "Fixed": null,
+    "Size": 0.33
+  },
+  "Camera": {
+    "Blur": 3,
+    "SafeArea": 0.5,
+    "Connect": true,
+    "Motion": 0
+  },
+  "CaptionStyle": {
+    "WordSlide": true,
+    "Card": {
+      "Size": 56,
+      "Color": "#FFFFFF",
+      "Y": 0.8772853,
+      "Background": 0.78,
+      "BackgroundColor": "#19191B"
+    },
+    "Size": 42,
+    "Color": "#FFFFFF",
+    "Y": 0.88,
+    "Background": 0.68
+  },
+  "PointerPath": "./示例工程.miopointer"
+}

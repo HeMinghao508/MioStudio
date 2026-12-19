@@ -1,0 +1,59 @@
+# MioStudio
+
+**简体中文** · [English](README.en.md)　|　[获取 Windows 版](https://github.com/xidwjkruefdj-ops/MioStudio/releases) · [使用指南](docs/USER_GUIDE.md) · [构建指南](docs/BUILD.md)
+
+MioStudio 是一款面向 **Windows 11 x64** 的录屏与视频编辑器。录制一次软件操作，之后还可以改变镜头跟随的位置、调整光标轨迹、重新安排解说节奏，再导出 MP4 或 GIF。界面支持简体中文和英文、深色和浅色主题。
+
+![随附示例工程的导出画面，镜头放大了表格中的格式菜单，左下角显示小窗](assets/Tour/cover.jpg)
+
+## 用示例试一遍
+
+在首页点击 **打开示例工程**。这段 16.48 秒的表格操作由四个片段组成。拖动缩放片段的边缘，改变菜单在画面里停留的时间。再选中聚光灯，调整照亮的区域，播放看看两者如何配合。要保留自己的版本，请先将整个 `Tour` 文件夹复制到个人目录，再打开副本编辑。
+
+## 从录制到成片
+
+- **录制屏幕或窗口**　选择 30 或 60 fps，按需同时录制系统声音、麦克风和摄像头。录制控制窗可最小化到任务栏，点击图标即可恢复。
+- **引导观众视线**　按点击生成缩放镜头，手动调整倍率和时长。调节光标平滑度，用快捷键提示、箭头、聚光灯或模糊标注讲清每一步。
+- **剪辑口播**　用 Silero VAD 查找停顿，试听剪口并调整保留间隔。Whisper 可在本地生成字幕。开启配乐避让，说话时背景音乐会自动降低音量。
+- **调整画幅与导出**　更换背景，调整留白、小窗和阴影。预览分辨率与导出设置相互独立，降低预览分辨率不会降低成片分辨率。硬件编码支持取决于显卡和驱动。
+
+## 安装 0.7.69
+
+| 版本 | 使用方法 | 默认数据位置 |
+| --- | --- | --- |
+| 安装版 | 运行 `MioStudio-0.7.69-win-x64-setup.exe`，从开始菜单启动 | 设置位于 `%APPDATA%\MioStudio`，录制位于 `%USERPROFILE%\Videos\MioStudio` |
+| 便携版 | 将 `MioStudio-0.7.69-win-x64-portable.zip` 完整解压到可写目录，保留 `portable.flag`，运行 `MioStudio.exe` | 程序旁的 `UserData`，录制位于 `UserData\Videos` |
+
+两个版本均包含 .NET 10 桌面运行时、所需的原生 x64 组件与 FFmpeg。需要可交互的 Windows 桌面、系统媒体功能和显卡驱动。语音模型按需下载并校验，转写和停顿检测在本机运行。
+
+**本版文件未做发布者数字签名。** 在下载目录用 PowerShell 运行下方命令，将结果与同一版本 `SHA256SUMS.txt` 中对应文件的值逐位核对。校验值用于检查文件完整性。
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.69-win-x64-setup.exe
+Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.69-win-x64-portable.zip
+```
+
+## 保存与分享
+
+- `.miostudio` 保存剪辑参数和素材引用。请一起保留录屏、`.miopointer` 轨迹、麦克风音轨、摄像头视频和外部素材。另存工程不会复制这些文件。要分享成片，请从编辑器导出。
+- **输入密码前请暂停录制。** 默认会保存常用快捷键的键名及普通按键时序。「显示所有按键」会额外记录键名，并在下次录制时沿用。隐藏按键、裁切画面或加模糊层都不会清除原始素材中的信息。
+- 分享便携版时请使用原始压缩包。提交[问题反馈](https://github.com/xidwjkruefdj-ops/MioStudio/issues)时，请提供应用版本、Windows 版本、复现步骤和预期结果，先移除路径、设备标识及截图中的个人信息。
+
+## 从源码运行
+
+在 Windows 11 x64 上准备 PowerShell 7、.NET 10 SDK、Visual C++ v14 x64 运行库及系统媒体功能。在仓库根目录执行以下命令。
+
+```powershell
+& ./build/Get-FFmpeg.ps1
+dotnet restore src/MioStudio --locked-mode
+dotnet build src/MioStudio -c Release --no-restore
+dotnet run --project src/MioStudio -c Release --no-build -- --portable
+```
+
+开发参数 `--portable` 将设置放在程序旁，录制仍使用用户视频目录。[构建指南](docs/BUILD.md)介绍锁定依赖、运行回归测试、打包及安装卸载验证。
+
+## 许可与素材
+
+Copyright © 2026 He Mio。MioStudio 自有代码采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`），按现状提供，不作担保。分发受该协议约束的二进制或修改版时，请按协议提供对应源码和构建脚本。
+
+He Mio 允许本项目及衍生版本使用和再分发 M 图标，保留 MioStudio 名称和商标权。作者原创的壁纸和操作音效允许随项目公开、修改与再分发。示例素材、第三方组件及模型的来源和分发条件见[第三方与素材声明](THIRD_PARTY.md)。

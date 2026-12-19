@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.ico binary
+*.pcm binary
+*.jpg binary
+*.png binary
+*.miopointer binary
+*.mp4 binary
+/assets/Tour/*.miostudio -text
+/licenses/*.txt -text
+/LICENSE -text

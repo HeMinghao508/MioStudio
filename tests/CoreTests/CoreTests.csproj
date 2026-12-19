@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/MioStudio/Core/*.cs" />
+    <Compile Include="../../src/MioStudio/Transcription/SpeechModel.cs" />
+  </ItemGroup>
+</Project>

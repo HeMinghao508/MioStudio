@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../../src/MioStudio/Core/Project.cs;../../src/MioStudio/Core/Project.*.cs" />
+    <Compile Include="../../src/MioStudio/Rendering/PointerMotion.cs" />
+    <Compile Include="../../src/MioStudio/Rendering/EditedPointer.cs" />
+    <Compile Include="../../src/MioStudio/Rendering/CursorCatalog.cs" />
+    <Compile Include="../../src/MioStudio/Rendering/CursorGlyphs.cs" />
+    <Compile Include="../../src/MioStudio/Rendering/CursorPainter.cs" />
+    <Compile Include="../../src/MioStudio/Rendering/CursorShapes.cs" />
+    <Compile Include="../../src/MioStudio/Rendering/SceneGeometry.cs" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+</Project>

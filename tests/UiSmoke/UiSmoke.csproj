@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <Platform>x64</Platform>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MioStudio/MioStudio.csproj" />
+    <Compile Include="../StudioTour/TourFixture.cs;../StudioTour/Studio.cs;../StudioTour/Ribbon.cs" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+</Project>
