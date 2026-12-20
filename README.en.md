@@ -1,14 +1,35 @@
-# MioStudio
+<h1 align="center">
+  <a href="https://heminghao508.github.io/MioStudio-Website/en/"><img src="docs/mio.png" width="104" height="104" alt="MioStudio"></a>
+  <br>
+  MioStudio
+</h1>
 
-[简体中文](README.md) · **English**　|　[Website](https://heminghao508.github.io/MioStudio-Website/en/) · [Windows releases](https://github.com/HeMinghao508/MioStudio/releases) · [User guide (Chinese)](docs/USER_GUIDE.md) · [Build guide (Chinese)](docs/BUILD.md)
+<p align="center">
+  <strong>Smooth screen recordings, every time</strong><br>
+  An open-source screen recorder and video editor for Windows.<br>
+  Zoom in on clicks automatically, then fine-tune the zooms, cursor and annotations.
+</p>
 
-MioStudio is a screen recorder and video editor for **Windows 11 x64**. Record a walkthrough, then decide where to zoom, how the pointer moves and how long to pause between sentences. Export the finished walkthrough as an MP4 or GIF. The interface supports English and Simplified Chinese, with light and dark themes.
+<p align="center">
+  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.69/MioStudio-0.7.69-win-x64-setup.exe"><strong>Windows installer</strong></a> ·
+  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.69/MioStudio-0.7.69-win-x64-portable.zip"><strong>Portable ZIP</strong></a> ·
+  <a href="https://heminghao508.github.io/MioStudio-Website/en/">Website</a> ·
+  <a href="README.md">简体中文</a>
+</p>
 
-[![MioStudio with a screen recording in the preview, caption and speech tools, canvas settings and a multitrack timeline](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/en/)
+https://github.com/user-attachments/assets/9f0f7a8d-a252-49af-acc1-9150ec2b9052
+
+<p align="center">
+  <strong>Spotlight a spreadsheet column</strong> · 16 seconds · <a href="https://heminghao508.github.io/MioStudio-Website/en/#editor">Watch step by step</a>
+</p>
 
 ## Try the sample
 
-Select **Open sample** on the home screen. The 16.48-second spreadsheet walkthrough has four clips. Drag the edge of a zoom on the timeline to keep the menu in view longer. Select the spotlight, resize the highlighted area, then play the sequence to see how the two edits work together. To keep your own version, copy the entire `Tour` folder to a personal directory and edit the copy.
+Select **Open sample** on the home screen. The 16.48-second spreadsheet walkthrough has four clips. Drag the spotlight a little earlier on the timeline and play it back. Watch the column light up just before the rectangle appears.
+
+[![MioStudio with a screen recording in the preview, caption and speech tools, canvas settings and a multitrack timeline](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/en/)
+
+To keep your own version, copy the entire `Tour` folder to a personal directory and edit the copy. See the [user guide (Chinese)](docs/USER_GUIDE.md) for more editing tips.
 
 ## From recording to export
 
@@ -18,6 +39,8 @@ Select **Open sample** on the home screen. The 16.48-second spreadsheet walkthro
 - **Frame and export.** Change the aspect ratio, background, padding, camera inset and shadows. Lower the preview resolution without changing export resolution. Hardware encoding depends on the GPU and driver.
 
 ## Install 0.7.69
+
+For **Windows 11 x64**. The interface supports English and Simplified Chinese, with light and dark themes. [Release notes and SHA-256 checksums](https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.69)
 
 | Package | How to run | Default storage |
 | --- | --- | --- |

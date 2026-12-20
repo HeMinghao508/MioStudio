@@ -23,7 +23,7 @@ $secrets = @(
 )
 foreach ($path in $files) {
     if (!$seen.Add($path) -or $path -match '(?:^|/)(?:\.{1,2}|\.git|\.tools|bin|obj|artifacts|UserData|website|\.env[^/]*)(?:/|$)|[:\\*?]' -or
-        [IO.Path]::IsPathRooted($path) -or $path -notmatch '^(?:\.gitignore|\.gitattributes|LICENSE|README(?:\.en)?\.md|THIRD_PARTY\.md|docs/editor\.png|licenses/[\w.-]+\.txt|(?:src|tests|build|docs)/.+\.(?:cs|csproj|xaml|props|manifest|ps1|iss|md|txt)|src/MioStudio/(?:MioStudio\.ico|packages\.lock\.json)|src/MioStudio/Assets/Wallpapers/(?:Thumbs/)?\w+\.jpg|assets/Sounds/[\w-]+\.pcm|assets/Tour/(?:cover\.jpg|camera\.png|示例工程\.(?:mp4|miopointer|miostudio)))$') {
+        [IO.Path]::IsPathRooted($path) -or $path -notmatch '^(?:\.gitignore|\.gitattributes|LICENSE|README(?:\.en)?\.md|THIRD_PARTY\.md|docs/(?:editor|mio)\.png|licenses/[\w.-]+\.txt|(?:src|tests|build|docs)/.+\.(?:cs|csproj|xaml|props|manifest|ps1|iss|md|txt)|src/MioStudio/(?:MioStudio\.ico|packages\.lock\.json)|src/MioStudio/Assets/Wallpapers/(?:Thumbs/)?\w+\.jpg|assets/Sounds/[\w-]+\.pcm|assets/Tour/(?:cover\.jpg|camera\.png|示例工程\.(?:mp4|miopointer|miostudio)))$') {
         throw "Not an approved source path: $path"
     }
     $file = Get-Item -LiteralPath (Join-Path $root $path) -Force

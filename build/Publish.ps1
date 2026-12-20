@@ -26,7 +26,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
     Copy-Item -LiteralPath 'README.md','README.en.md' -Destination $out
     $docs = [IO.Directory]::CreateDirectory((Join-Path $out 'docs')).FullName
-    foreach ($doc in 'USER_GUIDE.md','BUILD.md','motion-0.3.md','editing-0.4.md','editor.png') {
+    foreach ($doc in 'USER_GUIDE.md','BUILD.md','motion-0.3.md','editing-0.4.md','editor.png','mio.png') {
         Copy-Item -LiteralPath "docs/$doc" -Destination $docs
     }
     & ./build/Verify-Distribution.ps1 -Directory $out

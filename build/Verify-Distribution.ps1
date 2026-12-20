@@ -64,7 +64,7 @@ if ($FFmpegOnly) {
         'libSkiaSharp.dll','runtimes/win-x64/whisper.dll','MioStudio.runtimeconfig.json') {
         if (!(Test-Path -LiteralPath (Join-Path $base $file) -PathType Leaf)) { throw "Missing $file" }
     }
-    $documents = @('README.md','README.en.md','LICENSE','docs/USER_GUIDE.md','docs/BUILD.md','docs/motion-0.3.md','docs/editing-0.4.md','docs/editor.png')
+    $documents = @('README.md','README.en.md','LICENSE','docs/USER_GUIDE.md','docs/BUILD.md','docs/motion-0.3.md','docs/editing-0.4.md','docs/editor.png','docs/mio.png')
     foreach ($file in $documents) {
         Assert-MioFileHash (Join-Path $base $file) (Get-FileHash -LiteralPath (Join-Path $root $file)).Hash
     }

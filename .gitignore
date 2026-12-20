@@ -79,6 +79,7 @@ credentials*.json
 !/assets/Tour/camera.png
 !/assets/Tour/cover.jpg
 !/docs/editor.png
+!/docs/mio.png
 
 # Keep the private development history and the separate website in place.
 # Its real recordings and Pages workflow have a separate publication review.

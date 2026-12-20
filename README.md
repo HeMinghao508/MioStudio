@@ -1,14 +1,34 @@
-# MioStudio
+<h1 align="center">
+  <a href="https://heminghao508.github.io/MioStudio-Website/"><img src="docs/mio.png" width="104" height="104" alt="MioStudio"></a>
+  <br>
+  MioStudio
+</h1>
 
-**简体中文** · [English](README.en.md)　|　[官网](https://heminghao508.github.io/MioStudio-Website/) · [获取 Windows 版](https://github.com/HeMinghao508/MioStudio/releases) · [使用指南](docs/USER_GUIDE.md) · [构建指南](docs/BUILD.md)
+<p align="center">
+  <strong>每一次录屏都如此丝滑</strong><br>
+  Windows 开源录屏与视频编辑器。镜头跟随点击，录完再调整缩放、光标和标注。
+</p>
 
-MioStudio 是一款面向 **Windows 11 x64** 的录屏与视频编辑器。录制一次软件操作，之后还可以改变镜头跟随的位置、调整光标轨迹、重新安排解说节奏，再导出 MP4 或 GIF。界面支持简体中文和英文、深色和浅色主题。
+<p align="center">
+  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.69/MioStudio-0.7.69-win-x64-setup.exe"><strong>Windows 安装版</strong></a> ·
+  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.69/MioStudio-0.7.69-win-x64-portable.zip"><strong>便携版 ZIP</strong></a> ·
+  <a href="https://heminghao508.github.io/MioStudio-Website/">官网</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
-[![MioStudio 编辑器，左侧为字幕和口播工具，中间是录屏预览，右侧为画布与背景设置，下方是多轨时间轴](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/)
+https://github.com/user-attachments/assets/9f0f7a8d-a252-49af-acc1-9150ec2b9052
+
+<p align="center">
+  <strong>用聚光灯突出表格中的一列</strong> · 16 秒 · <a href="https://heminghao508.github.io/MioStudio-Website/#editor">在官网分步观看</a>
+</p>
 
 ## 用示例试一遍
 
-在首页点击 **打开示例工程**。这段 16.48 秒的表格操作由四个片段组成。拖动缩放片段的边缘，改变菜单在画面里停留的时间。再选中聚光灯，调整照亮的区域，播放看看两者如何配合。要保留自己的版本，请先将整个 `Tour` 文件夹复制到个人目录，再打开副本编辑。
+在 MioStudio 首页点击 **打开示例工程**。这段 16.48 秒的表格操作由四个片段组成。试着把时间轴上的「聚光灯」往前拖一点，再回放。先照亮一列，稍后让矩形框出现，看看两者怎样配合。
+
+[![MioStudio 编辑器，左侧为字幕和口播工具，中间是录屏预览，右侧为画布与背景设置，下方是多轨时间轴](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/)
+
+要保留自己的版本，请先将整个 `Tour` 文件夹复制到个人目录，再打开副本编辑。更多操作见[使用指南](docs/USER_GUIDE.md)。
 
 ## 从录制到成片
 
@@ -18,6 +38,8 @@ MioStudio 是一款面向 **Windows 11 x64** 的录屏与视频编辑器。录�
 - **调整画幅与导出**　更换背景，调整留白、小窗和阴影。预览分辨率与导出设置相互独立，降低预览分辨率不会降低成片分辨率。硬件编码支持取决于显卡和驱动。
 
 ## 安装 0.7.69
+
+适用于 **Windows 11 x64**，支持简体中文、英文和深浅两套主题。[查看版本说明与 SHA-256 校验文件](https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.69)
 
 | 版本 | 使用方法 | 默认数据位置 |
 | --- | --- | --- |
