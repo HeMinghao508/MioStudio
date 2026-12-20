@@ -16,7 +16,7 @@
   <a href="README.en.md">English</a>
 </p>
 
-https://github.com/user-attachments/assets/9f0f7a8d-a252-49af-acc1-9150ec2b9052
+![在 MioStudio 中给表格的一列添加聚光灯，再拖动时间轴上的标注片段，让光圈先于矩形框出现](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/baacd1e328400cd019be9eeb6f7ab37ac2a13b08/assets/spotlight-loop.webp)
 
 <p align="center">
   <strong>用聚光灯突出表格中的一列</strong> · 16 秒 · <a href="https://heminghao508.github.io/MioStudio-Website/#editor">在官网分步观看</a>

@@ -17,7 +17,7 @@
   <a href="README.md">简体中文</a>
 </p>
 
-https://github.com/user-attachments/assets/9f0f7a8d-a252-49af-acc1-9150ec2b9052
+![Adding a spotlight to a spreadsheet column in MioStudio, then moving the annotation on the timeline so the column lights up before the rectangle appears](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/baacd1e328400cd019be9eeb6f7ab37ac2a13b08/assets/spotlight-loop.webp)
 
 <p align="center">
   <strong>Spotlight a spreadsheet column</strong> · 16 seconds · <a href="https://heminghao508.github.io/MioStudio-Website/en/#editor">Watch step by step</a>
