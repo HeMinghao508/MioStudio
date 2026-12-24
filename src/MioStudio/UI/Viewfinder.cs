@@ -64,8 +64,9 @@ public sealed partial class StudioWindow
 
             void SafeArea(Rect bounds, CameraPose pose)
             {
-                double x = bounds.Width * pose.Frame.Width * ui.P.Camera.SafeArea;
-                double y = bounds.Height * pose.Frame.Height * ui.P.Camera.SafeArea;
+                double proportion = ui.P.Camera.EffectiveSafeArea;
+                double x = bounds.Width * (pose.Frame.Width * proportion);
+                double y = bounds.Height * (pose.Frame.Height * proportion);
                 var area = new Rect(bounds.X + (bounds.Width - x) / 2, bounds.Y + (bounds.Height - y) / 2, x, y);
                 dc.DrawRoundedRectangle(null, new Pen(B("#59000000"), 2), area, 8, 8);
                 dc.DrawRoundedRectangle(B("#0D72A8FF"), dash, area, 8, 8);
@@ -85,7 +86,9 @@ public sealed partial class StudioWindow
                 }
                 else
                 {
-                    if (mark.Kind != "spotlight")
+                    if (mark.Kind == "loupe")
+                        dc.DrawEllipse(null, dash, new Point(r.Left + r.Width / 2, r.Top + r.Height / 2), r.Width / 2, r.Height / 2);
+                    else if (mark.Kind != "spotlight")
                     {
                         dc.DrawRoundedRectangle(null, new Pen(B("#66000000"), 1.8), r, 4, 4);
                         dc.DrawRoundedRectangle(null, dash, r, 4, 4);

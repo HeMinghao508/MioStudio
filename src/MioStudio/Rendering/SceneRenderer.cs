@@ -19,6 +19,7 @@ public sealed class SceneRenderer : IDisposable
     private readonly BackgroundImageCache _background = new();
     private readonly VideoRaster _raster = new();
     private Backdrop? _backdrop;
+    private readonly GlassLoupe _loupe = new();
     private WebcamPainter? _webcam;
 
     public static SKRect GetFrameRect(int width, int height, Project project)
@@ -79,6 +80,7 @@ public sealed class SceneRenderer : IDisposable
             GC.KeepAlive(source);
         }
         if (exposure != null) _shutter.Resolve(output);
+        _loupe.Draw(canvas, output, exposure == null ? source : null, project, marks, time, _cursor.Motion, pose);
         // The inset has its own motion and stays in output coordinates.
         if (webcam != null && project.Webcam is { Visible: true } track)
         {
@@ -94,14 +96,16 @@ public sealed class SceneRenderer : IDisposable
         // The cursor is always the final layer, including in exports with
         // burned-in captions. Restore the camera mapping for this pass.
         if (!project.Cursor.Visible || project.Pointer.Samples.Length == 0) return;
-        save = canvas.Save();
+        var foreground = _loupe.CursorLayer(canvas);
+        save = foreground.Save();
         try
         {
-            pose.Apply(canvas, width, height);
-            _cursor.Draw(canvas, frame, pose.Crop, project, sourceTime, clip, time,
+            pose.Apply(foreground, width, height);
+            _cursor.Draw(foreground, frame, pose.Crop, project, sourceTime, clip, time,
                 exposure == null ? null : _shutter.CursorSweep(pose, width, height));
         }
-        finally { canvas.RestoreToCount(save); }
+        finally { foreground.RestoreToCount(save); }
+        _loupe.FinishCursor(canvas, output);
     }
 
     public void Dispose()
@@ -111,6 +115,7 @@ public sealed class SceneRenderer : IDisposable
         _shutter.Dispose();
         _annotations.Clear();
         _marks.Dispose();
+        _loupe.Dispose();
         _cursor.Dispose();
         _webcam?.Dispose();
         _type.Dispose();

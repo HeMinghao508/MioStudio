@@ -35,9 +35,9 @@ internal static class AnnotationGeometry
         }
 
         var hit = BoxGeometry.Hit(box, point);
-        if (mark.Kind != "spotlight" || hit == BoxHandle.None) return hit;
+        if (mark.Kind is not ("spotlight" or "loupe") || hit == BoxHandle.None) return hit;
         if (selected && hit != BoxHandle.Move) return hit;
-        if (mark.Light.Shape != "rect")
+        if (mark.Kind == "loupe" || mark.Light.Shape != "rect")
         {
             double u = (point.X - box.Left - box.Width / 2) / (box.Width / 2 + 6);
             double v = (point.Y - box.Top - box.Height / 2) / (box.Height / 2 + 6);
@@ -67,7 +67,7 @@ internal static class AnnotationGeometry
 
         // Project onto the diagonal in canvas units rather than treating a
         // normalized horizontal and vertical distance as equally long.
-        bool circle = mark.Kind == "spotlight" && mark.Light.Shape == "circle";
+        bool circle = mark.Kind == "loupe" || mark.Kind == "spotlight" && mark.Light.Shape == "circle";
         var rect = new Rect(box.Left * aspect, box.Top, box.Width * aspect, box.Height);
         double ratio = circle ? 1 : constrain ? rect.Width / rect.Height : 0;
         var size = new Size(aspect, 1);

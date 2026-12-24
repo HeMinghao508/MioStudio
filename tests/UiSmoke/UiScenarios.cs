@@ -30,6 +30,7 @@ sealed partial class UiScenarios(StudioWindow window, string folder)
         if (args.Contains("--speech")) await CheckSpeechModelsAsync(args);
         else if (args.Contains("--feedback")) await CheckFeedbackAsync(editor: true);
         else if (args.Contains("--zoom-demo")) await ExportZoomDemoAsync();
+        else if (args.Contains("--recording-start")) await CheckRecordingStartAsync();
         else if (args.Contains("--modules")) await CheckModulesAsync();
         else if (args.Contains("--key-display")) await CheckKeyDisplayAsync(args.Contains("--sample"));
         else if (args.Contains("--sliders")) await CheckSlidersAsync();

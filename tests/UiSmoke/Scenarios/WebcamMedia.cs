@@ -16,8 +16,8 @@ sealed partial class UiScenarios
         var before = CountdownY();
         var target = new CaptureTarget(window.Title, new WindowInteropHelper(window).Handle);
         var area = target.GetBounds();
-        CheckThat(Kit.Prefs is { Webcam: { X: 0, Y: 1, Size: .3f }, WebcamMargin: 35, WebcamRoundness: 1, WebcamMirror: false },
-            "A new profile starts capture with the bottom-left round inset from Default");
+        CheckThat(Kit.Prefs is { Webcam: { X: 0, Y: 1, Size: .3f }, WebcamMargin: 35, WebcamRoundness: .45f, WebcamMirror: false },
+            "A new profile starts capture with the bottom-left inset from No padding");
         // Explicit user sizing must override the starter size.
         var initial = WebcamPlacement.Default;
         using var feed = new WebcamFeed(new string[][] { ["-re", "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=30"] }, initial);
@@ -51,14 +51,14 @@ sealed partial class UiScenarios
         Hit(Buttons(Value<StackPanel>("rail")).Single(b => Name(b) == "摄像头"));
         CheckThat(Project().Webcam == null && Buttons(panel).Select(b => Name(b)).Contains("图片") &&
             Buttons(panel).Select(b => Name(b)).Contains("视频"), "Image/video choices available without a recording");
-        ApplyPreset("默认");
+        ApplyPreset("无留白");
         CheckThat(Project().Webcam == null && Project().PendingWebcamStyle != null,
-            "Applying Default before adding an inset keeps the editor free of dummy media");
+            "Applying No padding before adding an inset keeps the editor free of dummy media");
         var photo = Path.Combine(AppContext.BaseDirectory, "Tour", "cover.jpg");
         await Import(photo, true);
         CheckThat(Project().Webcam?.Replacement is { IsImage: true } && Project().Webcam?.Path == null,
             "Attach a standalone picture");
-        CheckThat(Project().Webcam!.Style == StylePreset.Default.Webcam && Project().PendingWebcamStyle == null &&
+        CheckThat(Project().Webcam!.Style == StylePreset.NoPadding.Webcam && Project().PendingWebcamStyle == null &&
             Project().Webcam!.At(0) == new WebcamPlacement(0, 1, .3f),
             "A later image inset inherits the entire preset including bottom-left placement");
         CheckThat(new[] { "小窗大小", "小窗边距", "小窗圆角", "水平镜像" }.All(label =>

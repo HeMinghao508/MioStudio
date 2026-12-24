@@ -10,14 +10,10 @@ namespace MioStudio.UI;
 
 public sealed partial class StudioWindow
 {
-    // Older profiles lack a sequence. For ties keep the last stored entry first.
-    static IEnumerable<KeyValuePair<string, StylePreset>> SavedPresets() =>
-        Prefs.Styles.Reverse().OrderByDescending(pair => pair.Value.SavedOrder);
-
-    static string DefaultPresetName => L("默认", "Default");
     static bool PresetNameTaken(string name, string? except = null) =>
         Prefs.Styles.Any(pair => pair.Key != except &&
-            string.Equals(PresetName(pair.Key, pair.Value).Trim(), name, StringComparison.OrdinalIgnoreCase));
+            (string.Equals(PresetName(pair.Key, pair.Value).Trim(), name, StringComparison.OrdinalIgnoreCase) ||
+             StylePreset.IsNoPaddingName(name) && StylePreset.IsNoPaddingName(pair.Value.Name)));
 
     int StyledMark()
     {

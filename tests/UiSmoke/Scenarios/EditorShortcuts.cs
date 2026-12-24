@@ -75,9 +75,9 @@ sealed partial class UiScenarios
             Press(window, Key.Enter);
             CheckThat(ActiveMenu() == null, "Picking a preview tool closes the menu");
         }
-        string[] kinds = ["text", "arrow", "line", "rect", "ellipse", "dashed", "blur", "spotlight"];
+        string[] kinds = ["text", "arrow", "line", "rect", "ellipse", "dashed", "blur", "spotlight", "loupe"];
         CheckThat(PreviewActions().Order().SequenceEqual(kinds.Select(Kit.MarkName).Order()),
-            "Preview menu contains exactly the eight supported annotation tools");
+            "Preview menu contains exactly all nine supported annotation tools");
         Press(window, Key.Escape);
         CheckThat(ActiveMenu() == null && Project() == beforeMenu && Value<string?>("drawTool") == null,
             "Escape dismisses the preview menu without choosing a tool");
@@ -99,6 +99,23 @@ sealed partial class UiScenarios
         Run("EndCanvas", new Point(.46, .52));
         CheckThat(Project().Annotations is [{ Kind: "text" }], "Canvas click places one menu-selected text annotation");
         Run("Travel", false);
+        ChooseMark("loupe");
+        CheckThat(Project().Annotations is [{ Kind: "loupe", Loupe.Zoom: 2, Loupe.Follow: false }]
+            && Value<string?>("drawTool") == null && Slots() == 0, "New glass loupe starts pinned with no color palette");
+        var insertedLens = Project();
+        window.UpdateLayout();
+        Slider SliderFor(string name) => Tree(Value<ContentControl>("inspector")).OfType<Slider>().Single(s => Name(s) == name);
+        SliderFor("放大倍率").Value = 3;
+        SliderFor("直径").Value = .42;
+        SliderFor("边缘折射").Value = .6;
+        Toggle("跟随光标");
+        var adjusted = Project().Annotations.Single();
+        CheckThat(adjusted.Glass is { Zoom: 3, Refraction: .6f, Follow: true } &&
+            Math.Abs(adjusted.Height - adjusted.Width * Project().Aspect) < .00001 &&
+            insertedLens.Annotations.Single().Glass.Zoom == 2, "Lens edits preserve circles and the previous snapshot");
+        await Save("GlassLoupe");
+        for (int change = 0; change < 5; change++) Run("Travel", false);
+        CheckThat(Project() == beforeMenu, "Undo restores the project before the glass loupe");
         ChooseMark("spotlight");
         CheckThat(Project().Annotations is [{ Kind: "spotlight", Spot.Follow: true }] && Value<string?>("drawTool") == null,
             "Preview spotlight inserts immediately and follows the cursor");

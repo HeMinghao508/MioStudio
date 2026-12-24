@@ -46,14 +46,27 @@ public record ZoomClip(double Start, double End, float Scale = 1.8f, float X = .
         return (enter, leave);
     }
 
-    public ZoomClip WithTiming(bool entering, double seconds, MotionMode motion = default)
+    public (double In, double Out) TimingFor(CameraStyle camera)
     {
-        var (a, b) = TimingFor(motion);
-        seconds = Math.Clamp(seconds, MinTransition, MaxTransition);
-        if (entering) a = seconds;
-        else b = seconds;
-        return this with { Transition = (float)a, ExitTransition = b };
+        var preset = TimingFor(camera.Motion);
+        return ExitTransition == null && camera.ActiveTuning is { } adjustments
+            ? adjustments.Stretch(preset) : preset;
     }
+
+    public ZoomClip WithTiming(bool entering, double seconds, MotionMode motion = default) =>
+        WithTiming(entering, seconds, new CameraStyle(Motion: motion));
+
+    public ZoomClip WithTiming(bool entering, double seconds, CameraStyle camera)
+    {
+        var (start, finish) = TimingFor(camera);
+        double limit = Math.Max(MaxTransition, Math.Max(start, finish));
+        if (entering) start = Math.Clamp(seconds, MinTransition, limit);
+        else finish = Math.Clamp(seconds, MinTransition, limit);
+        // An explicit exit is also the persisted marker for an absolute pair.
+        return this with { Transition = (float)start, ExitTransition = finish };
+    }
+
+    public ZoomClip UsePresetTiming() => this with { Transition = DefaultTransition, ExitTransition = null };
 }
 // Normalized offsets travel with a cue during a move or a change of speed.
 public readonly record struct CaptionBeat(int Offset, double Fraction);
@@ -119,6 +132,10 @@ public record Annotation(double Start, double End, string Kind, string Text = ""
         get;
         init => field = float.IsFinite(value) ? Math.Clamp(value, 0, MaxShadowDistance) : DefaultShadowDistance;
     } = DefaultShadowDistance;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LoupeStyle? Loupe { get; init; }
+    [JsonIgnore] public LoupeStyle Glass => Loupe ?? LoupeStyle.Default;
+
     public SpotlightStyle? Spot { get; init; }
     // Keep the exact drawn bounds, even when a narrower canvas must fit a mark in the margin.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -130,4 +147,13 @@ public record Annotation(double Start, double End, string Kind, string Text = ""
 public record SpotlightStyle(string Shape = "circle", bool Follow = true, float Darkness = .7f, float Feather = .22f, float Speed = 1)
 {
     internal static readonly SpotlightStyle Legacy = new("rect", false);
+}
+
+// Circular lens diameter is the annotation width in unzoomed canvas units.
+// Its optical power and the speed of the underlying camera are independent.
+public sealed record LoupeStyle(float Zoom = 2, float Refraction = .72f, float Shadow = .48f, bool Follow = false)
+{
+    public const float MinZoom = 1, MaxZoom = 6;
+    public static readonly LoupeStyle Default = new();
+    internal bool Valid => Zoom is >= MinZoom and <= MaxZoom && Refraction is >= 0 and <= 1 && Shadow is >= 0 and <= 1;
 }

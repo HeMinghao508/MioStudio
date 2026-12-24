@@ -91,6 +91,25 @@ sealed partial class UiScenarios
         await Save("BorderPicker", inspector);
         CheckThat(Tree(inspector).OfType<Grid>().Count(g => g.IsVisible && g.Cursor == Cursors.Cross) == 2,
             "Canvas border swatch opens a color plane and hue strip");
+        var hue = Tree(inspector).OfType<Grid>().Single(g => g.IsVisible && g.Cursor == Cursors.Cross && g.Height == 14);
+        var marker = hue.Children.OfType<Border>().Single(b => b.RenderTransform is TranslateTransform);
+        CheckThat(marker.Width > marker.Height && marker.CornerRadius.TopLeft == marker.Height / 2,
+            "The hue strip uses a capsule marker");
+        var hex = BorderInput()!;
+        var priorColor = hex.Text;
+        hue.BringIntoView();
+        foreach (var end in new[] { "#FF0000", "#FF0001" })
+        {
+            hex.Text = end;
+            window.UpdateLayout();
+            foreach (double x in new[] { 3, marker.Width / 2, marker.Width - 3 })
+            {
+                var point = marker.TranslatePoint(new Point(x, marker.Height / 2), window);
+                CheckThat(window.InputHitTest(point) is DependencyObject hit && (hit == hue || hue.IsAncestorOf(hit)),
+                    $"Hue handle is reachable across its width at {end}");
+            }
+        }
+        hex.Text = priorColor;
         Toggle("选择描边颜色");
         Tab("Settings");
         var blur = Tree(inspector).OfType<Slider>().Single(c =>

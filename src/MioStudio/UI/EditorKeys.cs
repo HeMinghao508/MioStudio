@@ -8,7 +8,7 @@ internal enum EditKey
     Play, Back, Forward, Previous, Next, First, Last,
     Undo, Redo, Split, Delete, Duplicate, Copy, Paste, SelectAll, TrimLeft, TrimRight, MarkIn, MarkOut, Clear,
     Fit, ZoomIn, ZoomOut, Zoom, Caption, Text, Arrow, Line, Rectangle, Ellipse, Dashed, Blur, Spotlight,
-    Open, Save, SaveAs, Export
+    Open, Save, SaveAs, Export, Loupe
 }
 
 // Preferences contain only overrides, keyed by stable command names. An empty
@@ -55,6 +55,7 @@ internal static class EditorKeys
         [EditKey.Dashed] = new("虚线框", "Dashed box"),
         [EditKey.Blur] = new("区域模糊", "Blur region"),
         [EditKey.Spotlight] = new("聚光灯", "Spotlight"),
+        [EditKey.Loupe] = new("玻璃放大", "Glass Loupe"),
         [EditKey.Open] = new("打开", "Open", "Ctrl+O"),
         [EditKey.Save] = new("保存", "Save", "Ctrl+S"),
         [EditKey.SaveAs] = new("另存为", "Save as", "Ctrl+Shift+S"),

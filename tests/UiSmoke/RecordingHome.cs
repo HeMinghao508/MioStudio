@@ -9,6 +9,7 @@ using MioStudio.Core;
 using MioStudio.Media;
 using MioStudio.UI;
 using NAudio.CoreAudioApi;
+using static MioStudio.UI.Kit;
 
 internal sealed class RecordingHome
 {
@@ -96,22 +97,47 @@ internal sealed class RecordingHome
         int Images() => Find<Surface>(win).Count(s => s.Fill is ImageBrush);
         Button FrameRate() => Find<Button>(win).Single(b => b.IsVisible &&
             Find<TextBlock>(b).Any(t => t.Text == $"{Kit.Prefs.CaptureFps} fps"));
+        void ChangeFrameRate()
+        {
+            int nextFps = Kit.Prefs.CaptureFps == 60 ? 30 : 60;
+            var rates = PressMenu.Toggle(FrameRate())!;
+            rates.Navigate(nextFps == 30 ? Key.Home : Key.End);
+            rates.Navigate(Key.Enter);
+            check(Kit.Prefs.CaptureFps == nextFps && Has($"{nextFps} fps"), "Frame-rate selection updates the recording home");
+        }
+
+        static bool Fits(TextBlock text)
+        {
+            // A trimmed WPF TextBlock still contains the full string. Compare
+            // its actual unscaled box with the complete glyph run at this DPI.
+            var font = new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch);
+            var line = new FormattedText(text.Text, text.Language.GetSpecificCulture(), text.FlowDirection,
+                font, text.FontSize, text.Foreground, null, TextOptions.GetTextFormattingMode(text),
+                VisualTreeHelper.GetDpi(text).PixelsPerDip);
+            return text.IsVisible && line.Width <= text.ActualWidth + 1 && line.Height <= text.ActualHeight + 1;
+        }
+
         void CheckRecordingHeader()
         {
             win.UpdateLayout();
             var shell = (FrameworkElement)win.Content;
             Rect Bounds(FrameworkElement e) => e.TransformToVisual(shell).TransformBounds(new Rect(e.RenderSize));
+            TextBlock Label(string zh, string en) => Find<TextBlock>(shell).Single(t => t.IsVisible && t.Text == L(zh, en));
+            var size = $"{shell.ActualWidth:0}×{shell.ActualHeight:0}";
             var wordmarks = Find<TextBlock>(shell).Where(t => t.IsVisible && t.Text == "MioStudio").ToArray();
             var images = Find<Image>(shell).Where(i => i.IsVisible && i.Source != null).Select(Bounds).ToArray();
-            var chrome = Bounds(Control("设置"));
-            var heading = Bounds(Find<TextBlock>(shell).Single(t => t.IsVisible && t.Text == "新建录制"));
-            var open = Find<Button>(shell).Single(b => b.IsVisible && Find<TextBlock>(b).Any(t => t.Text == "打开工程或视频"));
+            var chrome = Bounds(Control(L("设置", "Settings")));
+            var maximize = (TextBlock)Control(L("切换最大化", "Maximize / Restore")).Content;
+            check(maximize.Text == (win.WindowState == WindowState.Maximized ? "\uE923" : "\uE922"),
+                $"Maximize or restore icon matches the window state at {size}");
+            var heading = Bounds(Label("新建录制", "New recording"));
+            var open = Find<Button>(shell).Single(b => b.IsVisible && Find<TextBlock>(b).Any(t => t.Text == L("打开工程或视频", "Open project or video")));
             var action = Bounds(open);
             bool InTitleBar(Rect bounds) => bounds.Width > 0 && bounds.Height > 0 &&
                 chrome.Top <= bounds.Top + bounds.Height / 2 && bounds.Top + bounds.Height / 2 <= chrome.Bottom;
             check(InTitleBar(heading) && InTitleBar(action) && open.IsEnabled &&
                 heading.Right <= action.Left && action.Right <= chrome.Left,
-                $"Recording heading and open button share the title bar at {win.Width}×{win.Height}");
+                $"Recording heading and open button share the title bar at {size}");
             check(wordmarks.Length == 1 && images.All(i => i.Top >= chrome.Bottom),
                 "Recording home has one wordmark and no duplicate logo in the title bar");
             var name = Bounds(wordmarks.Single());
@@ -120,23 +146,135 @@ internal sealed class RecordingHome
                 Math.Abs(logo.Top + logo.Height / 2 - name.Top - name.Height / 2) < name.Height * .25,
                 "Square logo and MioStudio text share a horizontal centerline");
             var brand = Rect.Union(logo, name);
-            var record = Bounds(Find<Button>(shell).Single(b => b.IsVisible && Find<TextBlock>(b).Any(t => t.Text == "开始录制")));
-            var keys = Bounds(Control("显示所有按键"));
-            check(keys.Width > 0 && keys.Top >= Bounds(Find<TextBlock>(shell).Single(t => t.Text == "倒计时")).Bottom &&
+            var record = Bounds(Find<Button>(shell).Single(b => b.IsVisible && Find<TextBlock>(b).Any(t => t.Text == L("开始录制", "Start recording"))));
+            var toggle = Control(L("显示所有按键", "Show all keys"));
+            var keys = Bounds(toggle);
+            var keyLabel = Label("显示所有按键", "Show all keys");
+            double gap = record.Top - Math.Max(Bounds((Border)toggle.Content).Bottom, Bounds(keyLabel).Bottom);
+            check(gap is >= 8 and <= 60, $"Key switch to recording action gap is {gap:F1} DIP at {size}");
+            check(keys.Width > 0 && keys.Top >= Bounds(Label("倒计时", "Countdown")).Bottom &&
                 keys.Bottom < record.Top && keys.Right <= record.Right + 1 &&
                 !Find<TextBlock>(shell).Any(t => t.IsVisible && t.Text.Length > 0 &&
                     Bounds(t).Top >= keys.Bottom && Bounds(t).Bottom <= record.Top && Bounds(t).Right <= record.Right + 1),
                 "The keyboard switch fits above the record button without an extra text row");
-            var source = Bounds(Find<TextBlock>(shell).Single(t => t.IsVisible && t.Text == "录制来源"));
+            var source = Bounds(Label("录制来源", "Source"));
             check(brand.Top >= chrome.Bottom && brand.Bottom <= source.Top && brand.Left >= record.Left &&
                 brand.Right <= record.Right && Math.Abs(brand.Left + brand.Width / 2 - record.Left - record.Width / 2) < record.Width * .04,
-                $"Brand centered in the recording card at {win.Width}×{win.Height}");
+                $"Brand centered in the recording card at {size}");
             var picker = FrameRate();
             var fps = Bounds(picker);
             check(picker.IsEnabled && fps.Width > 0 && fps.Height > 0 && new Rect(shell.RenderSize).Contains(fps)
                 && fps.Left >= source.Right && fps.Top < source.Bottom && fps.Bottom > source.Top && !brand.IntersectsWith(fps),
                 "Frame-rate picker stays on the source row and clear of branding");
+            var capture = Find<Surface>(shell).Single(s => s.IsAncestorOf(picker) && s.Parent is Grid { ColumnDefinitions.Count: 3 });
+            check(!Find<FrameworkElement>(capture).Any(e => e.IsAncestorOf(picker) && e.Focusable && e.FocusVisualStyle != null),
+                "Recording settings have no outer keyboard focus outline");
+            var sourceMenu = Find<Button>(capture).Single(b => b != picker && b.IsVisible &&
+                Bounds(b).Top < source.Bottom && Bounds(b).Bottom > source.Top);
+            check(source.Right <= Bounds(sourceMenu).Left + .5 && Bounds(sourceMenu).Right <= fps.Left,
+                $"Source selector stays between its label and the frame-rate picker at {size}");
+
+            TextBlock[] labels = [Label("新建录制", "New recording"), Label("打开工程或视频", "Open project or video"),
+                wordmarks[0], Label("录制来源", "Source"), Label("倒计时", "Countdown"), keyLabel,
+                Label("开始录制", "Start recording"), Label("最近工程", "Recent projects")];
+            var clipped = labels.FirstOrDefault(t => !Fits(t));
+            check(clipped == null, $"Complete recording labels at {size}" + (clipped == null ? "" : $", clipped '{clipped.Text}'"));
+            var devices = new[] { Label("系统声音", "System audio"), Label("麦克风", "Microphone"), Label("摄像头 · 叠加", "Camera overlay") };
+            double bottom = fps.Bottom;
+            foreach (var label in devices)
+            {
+                string prefix = label.Text + " · ";
+                var menu = Find<Button>(shell).Single(b => b.IsVisible && AutomationProperties.GetName(b).StartsWith(prefix, StringComparison.Ordinal));
+                var value = Find<TextBlock>(menu).Single(t => t.Text == AutomationProperties.GetName(menu)[prefix.Length..]);
+                var box = Bounds(menu);
+                var title = Bounds(label);
+                var meters = Find<AudioBars>(shell).Where(m => m.IsVisible).Select(Bounds)
+                    .Where(r => r.Bottom > box.Top && r.Top < box.Bottom);
+                check(Fits(label) && Fits(value) && box.Contains(Bounds(value)) && title.Right <= box.Left + .5 &&
+                    title.Top < box.Bottom && title.Bottom > box.Top && box.Top >= bottom - .5 &&
+                    meters.All(r => r.Left >= title.Right - .5 && r.Right <= box.Left + .5),
+                    $"{label.Text} and {value.Text} fit beside their controls at {size}");
+                bottom = box.Bottom;
+            }
+
+            if (win.WindowState != WindowState.Maximized) return;
+            var row = (Grid)capture.Parent;
+            var projects = row.Children.OfType<Surface>().Single(s => Grid.GetColumn(s) == 2);
+            var left = Bounds(capture);
+            var right = Bounds(projects);
+            bool Edge(double margin) => margin is >= 0 and < 32;
+            check(row.RowDefinitions.Count <= 1 && Grid.GetColumn(capture) == 0 && Grid.GetRow(capture) == 0 &&
+                Grid.GetRow(projects) == 0 && projects.IsAncestorOf(Label("最近工程", "Recent projects")) &&
+                left.Right <= right.Left && Edge(left.Left) && Edge(shell.ActualWidth - right.Right) &&
+                Edge(shell.ActualHeight - left.Bottom) && Edge(shell.ActualHeight - right.Bottom) &&
+                left.Top >= chrome.Bottom && right.Top >= chrome.Bottom && left.Top <= 70 && right.Top <= 70,
+                $"Maximized cards fill the shell below the title at {size}, capture {left}, projects {right}");
         }
+        async Task CheckWideHome()
+        {
+            var prefs = Kit.Prefs;
+            var (recent, pinned, fps, theme, english) = (prefs.Recent, prefs.Pinned, prefs.CaptureFps, prefs.Theme, prefs.English);
+            var (width, height) = (win.Width, win.Height);
+            void Refresh() => typeof(StudioWindow).GetMethod("RedrawPreferences",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(win, null);
+            void Setting(string name)
+            {
+                var menu = PressMenu.Toggle(Control(L("设置", "Settings")))!;
+                Find<Button>(VisualTreeHelper.GetChild(menu, 0)).Single(b => AutomationProperties.GetName(b) == name)
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            async Task Capture(string name, WindowState expected)
+            {
+                await Wait(() => Images() == 2 && Has(L("文件已移动或丢失", "File not found")) &&
+                    Has(L("恢复未保存的工程", "Recover autosave")), $"{name} shows two covers, one missing file and autosave recovery");
+                await save(name, null);
+                check(win.WindowState == expected && Find<Button>(win).Count(b =>
+                    AutomationProperties.GetName(b) == L("管理工程", "Manage project")) == 3,
+                    $"{name} preserves the {expected} state with three recent projects");
+                CheckRecordingHeader();
+            }
+
+            // Use only this run's private profile. Copy without replacement so
+            // the cleanup below owns exactly the recovery file it removes.
+            check(AppContext.GetData("MioStudio.Profile") as string == ProjectStore.Home &&
+                Path.GetDirectoryName(ProjectStore.Recovery) == ProjectStore.Home, "Synthetic recovery belongs to the UI smoke profile");
+            File.Copy(paths[2], ProjectStore.Recovery);
+            try
+            {
+                prefs.Recent = [paths[0], paths[2], paths[^1]];
+                prefs.Pinned = [];
+                Refresh();
+                await Capture("RecordingNormal", WindowState.Normal);
+                Click("切换最大化");
+                await Capture("RecordingWide", WindowState.Maximized);
+                ChangeFrameRate();
+                await Task.Yield();
+                check(win.WindowState == WindowState.Maximized, "Changing recording frame rate keeps the maximized window");
+                Setting("浅色");
+                check(!Kit.Dark, "Changing the recording theme applies light mode");
+                await Capture("RecordingWideLight", WindowState.Maximized);
+                Setting("English");
+                check(prefs.English, "Recording home switches to English");
+                await Capture("RecordingWideEnglish", WindowState.Maximized);
+                Click("Maximize / Restore");
+                await Wait(() => win.WindowState == WindowState.Normal && Math.Abs(win.ActualWidth - width) <= 2 &&
+                    Math.Abs(win.ActualHeight - height) <= 2, "Restore returns to the original recording window size");
+                win.Width = 840;
+                win.Height = 480;
+                await Capture("RecordingSmallEnglish", WindowState.Normal);
+            }
+            finally
+            {
+                File.Delete(ProjectStore.Recovery);
+                (prefs.Recent, prefs.Pinned, prefs.CaptureFps, prefs.Theme, prefs.English) = (recent, pinned, fps, theme, english);
+                win.WindowState = WindowState.Normal;
+                win.Width = width;
+                win.Height = height;
+                Refresh();
+            }
+            await Wait(() => Images() >= 5 && !Has("恢复未保存的工程"), "Original recording fixtures restored");
+        }
+
         await Wait(() => Images() >= 5, "Visible projects decode thumbnails");
         CheckRecordingHeader();
         check(KeyChoice(false), "A fresh profile starts with key display off");
@@ -156,6 +294,7 @@ internal sealed class RecordingHome
         await Wait(() => input.Samples >= 12, "Simultaneous meters");
         check(mic.RecordingId == "mic" && !mic.Blocked && Find<AudioBars>(win).Count(g => g.IsVisible) == 2, "Active devices show two compact meters");
         await save("Recording", null);
+        await CheckWideHome();
         input.State = AudioLevelState.Muted;
         await Wait(() => Has("已静音"), "Muted is distinct from off");
         output.State = AudioLevelState.Unavailable;
@@ -235,11 +374,7 @@ internal sealed class RecordingHome
         await save("RecordingLight", null);
         CheckRecordingHeader();
         Click("显示所有按键");
-        int nextFps = Kit.Prefs.CaptureFps == 60 ? 30 : 60;
-        var rates = PressMenu.Toggle(FrameRate())!;
-        rates.Navigate(nextFps == 30 ? Key.Home : Key.End);
-        rates.Navigate(Key.Enter);
-        check(Kit.Prefs.CaptureFps == nextFps && Has($"{nextFps} fps"), "Frame-rate selection updates the recording home");
+        ChangeFrameRate();
         await Task.Yield();
         win.UpdateLayout();
         check(KeyChoice(true), "Changing frame rate preserves the saved key display choice");
@@ -261,11 +396,24 @@ internal sealed class RecordingHome
         await Wait(() => win.Title.StartsWith(projectName, StringComparison.Ordinal) && !Has("开始录制"),
             "Left double-click opens the selected project in the editor");
         check(input.Closed && mic.RecordingId == null, "Opening editor releases the preview");
-        typeof(StudioWindow).GetMethod("Home", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-            .Invoke(win, null);
-        win.UpdateLayout();
+        void BackToRecorder()
+        {
+            typeof(StudioWindow).GetMethod("Home", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .Invoke(win, null);
+            win.UpdateLayout();
+        }
+        BackToRecorder();
+        check(win.WindowState == WindowState.Normal, "Editor restores a windowed recording home");
         check(KeyChoice(true), "Returning from the editor keeps the recording preference");
         Click("显示所有按键");
         check(KeyChoice(false), "Turning the switch back off persists after returning home");
+        Click("切换最大化");
+        Control(projectName).RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+            { RoutedEvent = Button.MouseDoubleClickEvent });
+        await Wait(() => win.Title.StartsWith(projectName, StringComparison.Ordinal) && !Has("开始录制"),
+            "Open a project from the maximized recording home");
+        BackToRecorder();
+        check(win.WindowState == WindowState.Maximized, "Editor restores a maximized recording home");
+        CheckRecordingHeader();
     }
 }

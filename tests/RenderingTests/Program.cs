@@ -19,6 +19,8 @@ if (args.Contains("--motion-benchmark"))
     MotionBenchmark.Run();
     return;
 }
+GlassLoupeTests.Run();
+if (args.Contains("--loupe")) return;
 LayerTests.Run();
 if (args.Contains("--indexed-layers")) return;
 WordSlideTests.Run();
@@ -202,6 +204,18 @@ using (var independent = new SceneRenderer())
     _ = Render(longExposure, .52, preview: true);
     independent.Draw(encodedCanvas, source, exported, longExposure, .52);
     Check(output.GetPixelSpan().SequenceEqual(exported.GetPixelSpan()), "5x camera blur differs in opaque export");
+    var adjustments = new CameraTuning(true, 1.4, .6, .7f, .3f, 1.8, -.55f) { Spring = new(1.25, 160, 11) };
+    var configured = scene with { Camera = scene.Camera with { Tuning = adjustments } };
+    var disabled = scene with { Camera = scene.Camera with { Tuning = adjustments with { Enabled = false } } };
+    Check(Render(configured, .52) != Render(scene, .52), "Motion controls did not change the camera");
+    foreach (double stamp in new[] { 2.37, .52, 1.94, .52, 2.37 })
+    {
+        Check(Render(disabled, stamp) == Render(scene, stamp), "An inactive override changed the frame");
+        independent.Draw(encodedCanvas, source, exported, configured, stamp);
+        Render(configured, stamp, preview: true);
+        Check(exported.GetPixelSpan().SequenceEqual(output.GetPixelSpan()), $"Camera settings mismatch at {stamp}");
+    }
+    Console.WriteLine("PASS Active and dormant settings on independent preview and export workers");
     // Keep the source frame fixed so differences can only come from the
     // camera. The middle lens is much shorter than either neighboring move.
     foreach (var mode in MotionProfile.Presets)

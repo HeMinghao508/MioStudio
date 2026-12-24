@@ -26,6 +26,7 @@ internal static partial class Kit
         "dashed" => L("虚线框", "Dash"),
         "blur" => L("模糊", "Blur"),
         "spotlight" => L("聚光灯", "Spotlight"),
+        "loupe" => L("玻璃放大", "Glass Loupe"),
         "magnify" => L("旧版局部放大", "Legacy lens"),
         _ => L("标注", "Mark")
     };
@@ -156,6 +157,10 @@ internal static partial class Kit
         {
             "pointer" => "M2 2 L15 8 L9 9 L7 15 Z",
             "line" => "M2 14 L14 2",
+            "fast" => "M1 3 L6 8 1 13 M8 3 L13 8 8 13",
+            "smooth" => "M1 13 C11 13 5 3 15 3 M1 10 V13 H4 M12 3 H15 V6",
+            "responsive" => "M1 9 H4 L6 3 10 14 12 7 H15",
+            "loupe" => "M12 6.6 A5.4 5.4 0 1 1 1.2 6.6 A5.4 5.4 0 1 1 12 6.6 Z M10.5 10.5 L15 15 M3.7 6.4 A3.1 3.1 0 0 1 6.5 3.7",
             "spotlight" => "M1 8 A7 7 0 1 0 15 8 A7 7 0 1 0 1 8 Z M4 8 A4 4 0 0 1 8 4 M7 8 A1 1 0 1 0 9 8 A1 1 0 1 0 7 8 Z",
             "arrow" => "M2 14 L14 2 M5 2 H14 V11",
             "rect" or "dashed" => "M4 2 H13 Q15 2 15 4 V12 Q15 14 13 14 H4 Q2 14 2 12 V4 Q2 2 4 2 Z",

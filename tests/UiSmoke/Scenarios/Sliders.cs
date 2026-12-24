@@ -24,6 +24,7 @@ sealed partial class UiScenarios
             var track = (Track)slider.Template.FindName("PART_Track", slider);
             var thumb = track.Thumb;
             var knob = (FrameworkElement)thumb.Template.FindName("Knob", thumb);
+            var face = (Border)thumb.Template.FindName("Face", thumb);
             bool Scale(double value) => knob.RenderTransform is ScaleTransform transform &&
                 Math.Abs(transform.ScaleX - value) < .01 && Math.Abs(transform.ScaleY - value) < .01;
             async Task WaitForScaleAsync(double target)
@@ -42,9 +43,10 @@ sealed partial class UiScenarios
                 item.TransformToAncestor(slider).TransformBounds(new Rect(item.RenderSize));
 
             CheckThat(slider.IsVisible && slider.IsEnabled && slider.IsMoveToPointEnabled &&
-                thumb is { Width: 32, Height: 32 } && knob is { Width: 22, Height: 22 } && Scale(1) &&
-                Math.Abs(thumb.ActualWidth - 32) < 1 && Math.Abs(thumb.ActualHeight - 32) < 1,
-                $"{name} has a 22-unit knob inside a fixed 32-unit thumb");
+                Math.Abs(thumb.ActualWidth - 38) < 1 && Math.Abs(thumb.ActualHeight - 32) < 1 &&
+                Math.Abs(face.ActualWidth - 30) < 1 && Math.Abs(face.ActualHeight - 18) < 1 &&
+                face.CornerRadius == new CornerRadius(9) && Scale(1),
+                $"{name} has a horizontal capsule with a larger transparent hit area");
             var initial = slider.Value;
             foreach (double value in new[] { slider.Minimum, slider.Maximum })
             {
@@ -54,7 +56,7 @@ sealed partial class UiScenarios
                 CheckThat(Math.Abs(slider.Value - value) < .0001 &&
                     Math.Abs(value == slider.Minimum ? area.Left : area.Right - slider.ActualWidth) < 1 &&
                     area.Top >= -1 && area.Bottom <= slider.ActualHeight + 1 &&
-                    HitThumb(-11) && HitThumb(0) && HitThumb(11), $"{name} remains reachable at {value}");
+                    HitThumb(2 - area.Width / 2) && HitThumb(0) && HitThumb(area.Width / 2 - 2), $"{name} remains reachable at {value}");
             }
             slider.Value = initial;
             window.UpdateLayout();
@@ -100,7 +102,8 @@ sealed partial class UiScenarios
                 var expanded = Bounds(knob);
                 CheckThat(thumb.IsMouseCaptured, $"{name} retains capture during the press animation");
                 CheckThat(Scale(1.2) && footprint == Bounds(thumb) && size == slider.RenderSize &&
-                    Math.Abs(expanded.Width - 26.4) < 1 && Math.Abs(expanded.Height - 26.4) < 1 &&
+                    Math.Abs(expanded.Width - face.ActualWidth * 1.2) < 1 &&
+                    Math.Abs(expanded.Height - face.ActualHeight * 1.2) < 1 &&
                     expanded.Left >= footprint.Left - 1 && expanded.Right <= footprint.Right + 1 &&
                     expanded.Top >= footprint.Top - 1 && expanded.Bottom <= footprint.Bottom + 1,
                     $"{name} grows in place without clipping or changing the slider layout");
@@ -116,7 +119,7 @@ sealed partial class UiScenarios
                 CheckThat(!thumb.IsMouseCaptured && Scale(1) && size == slider.RenderSize,
                     $"{name} returns to normal after {(cancel ? "cancellation" : "release")}");
                 slider.IsEnabled = false;
-                CheckThat(!thumb.IsEnabled && !thumb.CaptureMouse(), $"{name} cannot start dragging while disabled");
+                CheckThat(!thumb.IsEnabled && slider.Opacity < 1 && !thumb.CaptureMouse(), $"{name} cannot start dragging while disabled");
             }
             finally
             {

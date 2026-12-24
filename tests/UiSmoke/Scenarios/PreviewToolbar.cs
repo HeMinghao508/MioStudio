@@ -16,8 +16,8 @@ sealed partial class UiScenarios
         var resolution = buttons.Single(b => Name(b) == Kit.L("预览分辨率", "Preview resolution"));
         var rate = buttons.Single(b => Name(b) == Kit.L("预览帧率", "Preview frame rate"));
         var bounds = new Rect(stage.RenderSize);
-        Rect Area(Button b) => b.TransformToAncestor(stage).TransformBounds(new Rect(b.RenderSize));
-        bool Reachable(Button b)
+        Rect Area(FrameworkElement b) => b.TransformToAncestor(stage).TransformBounds(new Rect(b.RenderSize));
+        bool Reachable(FrameworkElement b)
         {
             var center = b.TranslatePoint(new Point(b.ActualWidth / 2, b.ActualHeight / 2), window);
             return b.IsEnabled && bounds.Contains(Area(b)) && window.InputHitTest(center) is DependencyObject target &&
@@ -26,6 +26,13 @@ sealed partial class UiScenarios
         CheckThat(Area(resolution).Top >= stage.ActualHeight - 44 && Area(resolution).Right < Area(rate).Left &&
             buttons.Any(b => Area(b).Right < Area(resolution).Left) && Area(rate).Right <= Area(Value<Button>("audioToggle")).Left &&
             buttons.All(Reachable), $"{name} keeps both preview selectors between reachable annotation and audio controls");
+        if (stage.ActualWidth >= 400)
+        {
+            var volume = Value<Slider>("volumeTrack");
+            CheckThat(volume.IsVisible && volume.ActualWidth >= 80 && Reachable(volume) &&
+                Area(volume).Left >= Area(Value<Button>("audioToggle")).Right - .1,
+                $"{name} keeps the preview volume slider reachable after toolbar reflow");
+        }
     }
 
     static Button[] MenuEntries(Button button)
@@ -38,7 +45,7 @@ sealed partial class UiScenarios
     {
         var tools = Buttons(PreviewStage()).Single(b => Name(b) == "标注工具");
         var options = MenuEntries(tools);
-        CheckThat(tools.IsVisible && options.Length == 8 && options.Any(b => Name(b) == "箭头"),
+        CheckThat(tools.IsVisible && options.Length == 9 && options.Any(b => Name(b) == "玻璃放大") && options.Any(b => Name(b) == "箭头"),
             "A narrow preview retains the annotation menu");
         Press(window, Key.Escape);
     }

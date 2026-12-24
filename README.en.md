@@ -11,11 +11,34 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.69/MioStudio-0.7.69-win-x64-setup.exe"><strong>Windows installer</strong></a> ·
-  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.69/MioStudio-0.7.69-win-x64-portable.zip"><strong>Portable ZIP</strong></a> ·
+  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.70/MioStudio-0.7.70-win-x64-setup.exe"><strong>Windows installer</strong></a> ·
+  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.70/MioStudio-0.7.70-win-x64-portable.zip"><strong>Portable ZIP</strong></a> ·
   <a href="https://heminghao508.github.io/MioStudio-Website/en/">Website</a> ·
   <a href="README.md">简体中文</a>
 </p>
+
+[![Glass Loupe magnifies the Add auto zoom button, then the editor shows three camera motion presets](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/d02a71e32104713c58fc4829ca50c2c036024e72/assets/loupe-loop.webp)](https://heminghao508.github.io/MioStudio-Website/en/#updates)
+
+<p align="center">
+  <a href="https://heminghao508.github.io/MioStudio-Website/en/#updates">Watch the 60 fps demo with sound</a> · <a href="https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70">Release notes and checksums</a>
+</p>
+
+## What’s new in 0.7.70
+
+- **Glass Loupe** glides between adjacent animated loupe clips. At rest, the lens gently breathes while the magnification stays steady.
+- **Smoother auto zoom** starts at the first click and follows the cursor once it leaves the safe area.
+- **Redesigned timeline and recording home** make clip duration, speed and trim handles easier to see. Open a project or video directly from the home screen’s title bar.
+- **No padding by default** keeps the full frame in new recordings. Select **Add auto zoom** above the timeline to turn recorded clicks into camera moves. Undo them in one step.
+- **Faster rendering** cuts 1080p loupe transition compositing time from 136.0 to 33.0 ms per frame. All 450 frames across two test sequences matched pixel for pixel.
+
+<sub>The benchmark compares the same feature before and after optimization. Figures are the median of three warmed-up runs, measuring compositing time only.</sub>
+
+## Try the sample
+
+Select **Open sample** on the home screen. The 16.48-second spreadsheet walkthrough has four clips. Drag the spotlight a little earlier on the timeline and play it back. Watch the column light up just before the rectangle appears.
+
+<details>
+<summary>Watch the spotlight walkthrough · 16 seconds</summary>
 
 ![Adding a spotlight to a spreadsheet column in MioStudio, then moving the annotation on the timeline so the column lights up before the rectangle appears](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/baacd1e328400cd019be9eeb6f7ab37ac2a13b08/assets/spotlight-loop.webp)
 
@@ -23,9 +46,7 @@
   <strong>Spotlight a spreadsheet column</strong> · 16 seconds · <a href="https://heminghao508.github.io/MioStudio-Website/en/#editor">Watch step by step</a>
 </p>
 
-## Try the sample
-
-Select **Open sample** on the home screen. The 16.48-second spreadsheet walkthrough has four clips. Drag the spotlight a little earlier on the timeline and play it back. Watch the column light up just before the rectangle appears.
+</details>
 
 [![MioStudio with a screen recording in the preview, caption and speech tools, canvas settings and a multitrack timeline](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/en/)
 
@@ -38,14 +59,14 @@ To keep your own version, copy the entire `Tour` folder to a personal directory 
 - **Edit narration.** Find pauses with Silero VAD, preview the cuts and set how much space to leave between phrases. Generate captions locally with Whisper. Enable music ducking to lower the soundtrack while you speak.
 - **Frame and export.** Change the aspect ratio, background, padding, camera inset and shadows. Lower the preview resolution without changing export resolution. Hardware encoding depends on the GPU and driver.
 
-## Install 0.7.69
+## Install 0.7.70
 
-For **Windows 11 x64**. The interface supports English and Simplified Chinese, with light and dark themes. [Release notes and SHA-256 checksums](https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.69)
+For **Windows 11 x64**. The interface supports English and Simplified Chinese, with light and dark themes. [Release notes and SHA-256 checksums](https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70)
 
 | Package | How to run | Default storage |
 | --- | --- | --- |
-| Installer | Run `MioStudio-0.7.69-win-x64-setup.exe` and launch MioStudio from the Start menu. | Settings in `%APPDATA%\MioStudio` and recordings in `%USERPROFILE%\Videos\MioStudio` |
-| Portable | Extract all of `MioStudio-0.7.69-win-x64-portable.zip` to a writable folder. Keep `portable.flag` and run `MioStudio.exe`. | `UserData` next to the app, with recordings in `UserData\Videos` |
+| Installer | Run `MioStudio-0.7.70-win-x64-setup.exe` and launch MioStudio from the Start menu. | Settings in `%APPDATA%\MioStudio` and recordings in `%USERPROFILE%\Videos\MioStudio` |
+| Portable | Extract all of `MioStudio-0.7.70-win-x64-portable.zip` to a writable folder. Keep `portable.flag` and run `MioStudio.exe`. | `UserData` next to the app, with recordings in `UserData\Videos` |
 
 Both packages include the .NET 10 Desktop Runtime. **The first launch needs an internet connection for about 123 MB of components.** MioStudio fetches FFmpeg 9.1 and FFprobe from Gyan and the Visual C++ x64 runtime from Microsoft. It checks the SHA-256 hashes before loading the files. If the download fails, choose Retry. Once the components are verified, recording, editing and export work offline.
 
@@ -54,8 +75,8 @@ The installer edition caches these files in `%LOCALAPPDATA%\MioStudio\Components
 **These builds are unsigned.** To check file integrity, run the command for your download in PowerShell and compare the full hash with the matching entry in `SHA256SUMS.txt` from the same release.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.69-win-x64-setup.exe
-Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.69-win-x64-portable.zip
+Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.70-win-x64-setup.exe
+Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.70-win-x64-portable.zip
 ```
 
 ## Saving and sharing

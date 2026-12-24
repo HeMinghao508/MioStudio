@@ -24,6 +24,7 @@ try {
     Invoke-MioCheck UiSmoke @('--speech')
     Invoke-MioCheck UiSmoke @('--speech-cut')
     Invoke-MioCheck UiSmoke @('--modules')
+    Invoke-MioCheck UiSmoke @('--recording-start')
     Invoke-MioCheck UiSmoke @('--key-display')
     Invoke-MioCheck UiSmoke @('--sliders')
     Invoke-MioCheck UiSmoke @('--cards')

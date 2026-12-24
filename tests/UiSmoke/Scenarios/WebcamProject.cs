@@ -22,18 +22,18 @@ sealed partial class UiScenarios
         await Task.Delay(480);
         await Save("Webcam");
         var recorded = Project();
-        CheckThat(recorded.Webcam is
+        CheckThat(recorded.Scene is { Padding: 0, Border: false } && recorded.Webcam is
             {
-                Fixed: null, Size: null, Roundness: 1, Margin: 35, Mirror: false,
+                Fixed: null, Size: null, Roundness: .45f, Margin: 35, Mirror: false,
                 Outline: { Enabled: true, Width: 1, Color: "#FFFFFF", Opacity: .1f },
                 AvoidCursor: true, Shrink: .3f, Blur: 2, PhysicalShadow: true,
                 LightAngle: 325, Softness: 1, Shadow: .5f
             } && recorded.Webcam.Keys == cam.Keys && recorded.Webcam.At(3.5) == cam.At(3.5),
-            "New recordings adopt the Default inset appearance while following recorded movement and size");
-        ApplyPreset("默认");
+            "New recordings use No padding and retain their captured inset movement and size");
+        ApplyPreset("无留白");
         CheckThat(Project().Webcam is { Fixed: { X: 0, Y: 1 }, Size: .3f } pinned &&
             pinned.At(3.5) == new WebcamPlacement(0, 1, .3f) && pinned.Keys == cam.Keys && pinned.Path == cam.Path,
-            "Manually applying Default pins the inset without rewriting its recording");
+            "Manually applying No padding pins the inset without rewriting its recording");
         Run("Travel", false);
         CheckThat(Project() == recorded, "Undo restores the moving camera");
         // Continue the original controls walkthrough from an unstyled, unmirrored camera.

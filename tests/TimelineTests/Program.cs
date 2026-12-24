@@ -400,12 +400,57 @@ internal static class Program
             Reset();
         }
 
+        void CheckClipInfo()
+        {
+            // Any frame in the two label rows is independent of pointer hover and selection.
+            view.PointerMove(new(-1, -1));
+            int[] ZoomPixels(double end, float scale, bool auto)
+            {
+                view.SetProject(original with { Zooms = [new(1, end, scale, Follow: auto)] });
+                var picture = Render();
+                var rect = view.Hit(On(Lane.Zoom, 0, 1.2)).Bounds;
+                var inside = new Int32Rect((int)rect.X + 9, (int)rect.Y + 2, (int)rect.Width - 18, (int)rect.Height - 4);
+                var data = new int[inside.Width * inside.Height];
+                picture.CopyPixels(inside, data, inside.Width * 4, 0);
+                return data;
+            }
+            Assert(!ZoomPixels(2.5, 2, true).SequenceEqual(ZoomPixels(2.5, 2, false)),
+                "Full-width camera labels distinguish automatic and manual modes");
+            var narrow = ZoomPixels(1.45, 2, true);
+            Assert(narrow.SequenceEqual(ZoomPixels(1.45, 2, false)) && !narrow.SequenceEqual(ZoomPixels(1.45, 3, true)),
+                "A narrow camera block shows magnification without a clipped mode label");
+
+            view.SetProject(original with { HasAudio = true });
+            var frame = BitmapSource.Create(16, 9, 96, 96, PixelFormats.Bgr32, null,
+                Enumerable.Repeat(0x3380BD, 16 * 9).ToArray(), 16 * 4);
+            frame.Freeze();
+            view.Frames = [frame];
+            view.Peaks = [1];
+            view.Magnify(16, 1.75);
+            var zoomed = Render();
+            var drawings = TimelineWaveforms.WaveDrawings(VisualTreeHelper.GetDrawing(view)).ToArray();
+            var strip = drawings.Where(i => i.ImageSource == frame).ToArray();
+            var band = drawings.Single(i => i.ImageSource != frame);
+            Assert(strip.Length is > 1 and < 24 && strip.All(i => i.Rect.Bottom < band.Rect.Top),
+                "Only visible thumbnails are painted and none overlap the folded waveform");
+            var y = On(Lane.Zoom, 0, 1.75).Y;
+            var edge = new Point(92, y);
+            view.PointerMove(edge);
+            var hovered = Render();
+            Assert(view.Cursor == Cursors.Hand && Pixel(hovered, edge) != Pixel(zoomed, edge),
+                "A clipped edge of a zoomed-in layer hovers as a body instead of a false trim handle");
+            view.PointerMove(new(-1, -1));
+            view.Frames = [];
+            view.Peaks = [];
+            Reset();
+        }
+
         void CheckPalette()
         {
             current = original with
             {
                 HasAudio = true, SystemAudio = true, Microphone = new("voice.flac"),
-                Zooms = [new(.45, 3.25), new(4, 6.5), new(7.2, 9.65)],
+                Zooms = [new(.45, 3.25, 2), new(4, 6.5, 2.25f, Follow: false), new(7.2, 9.65)],
                 Captions = [new(.5, 3.2, "选中视频片段"), new(3.4, 6.3, "调整麦克风音量"), new(6.5, 9.5, "预览并导出")],
                 Annotations = [new(.8, 3.1, "arrow"), new(1.6, 4.5, "rect"), new(5, 8.6, "ellipse")],
                 Audio = [new("轻快节奏.wav", .25, 0, 9.4)]
@@ -468,25 +513,49 @@ internal static class Program
             Check("video", new(view.X(2.7), video.Top + 24), "#253B59", "#60A5FA");
             Check("system", new(view.X(2.7), video.Bottom - 39), "#164B61", "#38BDF8");
             Check("microphone", new(view.X(2.7), video.Bottom - 13), "#403568", "#A78BFA");
-            Check("zoom", On(Lane.Zoom, 0, 2.7), "#447FDA", "#92C5FF", "#305CA9", "#5587D6");
-            Check("caption", On(Lane.Caption, 0, 2.7), "#BCCADE", "#E1ECFC", "#A6B7D0", "#8198BC");
-            Check("annotation", On(Lane.Mark, 0, 2.7), "#B3C7B3", "#DCEADC", lowerStroke: "#849F86");
-            Check("overlapping annotation", On(Lane.Mark, 1, 3.7), "#B3C7B3", "#DCEADC", lowerStroke: "#849F86");
+            Check("zoom", On(Lane.Zoom, 0, 2.7), "#603FF9", "#A793FF", "#492DE4", "#7453FF");
+            Check("caption", On(Lane.Caption, 0, 2.7), "#3774BC", "#C0DDFE", "#2A62AE", "#608BD4");
+            Check("annotation", On(Lane.Mark, 0, 2.7), "#C24470", "#FFBBD7", "#AB3061", "#CE527C");
+            Check("overlapping annotation", On(Lane.Mark, 1, 3.7), "#C24470", "#FFBBD7", "#AB3061", "#CE527C");
             Check("music", On(Lane.Sound, 0, 2.7), "#27897B", "#73DBC6", "#1B665B", "#339988");
-            if (Kit.Prefs.Theme == "dark" && Environment.GetCommandLineArgs().Contains("--palette"))
+
+            var center = On(Lane.Zoom, 0, 1.85);
+            var block = view.Hit(center).Bounds;
+            var tab = new Point(block.Left + 5, center.Y);
+            view.PointerMove(new(block.Left + 2, center.Y));
+            Assert(view.Cursor == Cursors.SizeWE && Pixel(Render(height: 320), tab) != Pixel(idle, tab),
+                $"{Kit.Prefs.Theme} hovering a trim tab lights the edge and shows the trim cursor");
+            view.PointerMove(new(block.Left + 9, center.Y));
+            Assert(view.Cursor == Cursors.Hand, "The clip body is draggable immediately inside the tab");
+            view.PointerMove(new(-1, -1));
+            if (Environment.GetCommandLineArgs().Contains("--palette"))
             {
                 static float[] Peaks(double phase) => Enumerable.Range(0, 1800).Select(i =>
                     (float)(Math.Pow(.5 + .5 * Math.Cos(i * .027 + phase), 2) * Math.Abs(Math.Sin(i * .73 + phase)) * .64)).ToArray();
                 view.Peaks = Peaks(0);
                 view.MicrophonePeaks = Peaks(2);
-                view.Refresh();
-                view.MoveHead(4.8, false);
-                var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(Render(height: 320)));
                 var version = typeof(Timeline).Assembly.GetName().Version!.ToString(3);
                 var folder = Directory.CreateDirectory(Path.Combine("artifacts", "qa", version));
-                using var file = File.Create(Path.Combine(folder.FullName, "TimelinePalette.png"));
-                encoder.Save(file);
+                void Save(string name, int width, int height)
+                {
+                    view.Refresh();
+                    var encoder = new PngBitmapEncoder();
+                    encoder.Frames.Add(BitmapFrame.Create(Render(width, height)));
+                    using var file = File.Create(Path.Combine(folder.FullName, name + (Kit.Dark ? "" : "Light") + ".png"));
+                    encoder.Save(file);
+                }
+                view.MoveHead(3.75, false);
+                selection.Add(new(Lane.Zoom, 1));
+                Save("TimelinePalette", 1200, 320);
+                view.AudioExpanded = false;
+                view.Frames = MioStudio.Media.MediaProbe.ThumbnailsAsync(
+                    Path.Combine(AppContext.BaseDirectory, "Tour", "示例工程.mp4"), 20).GetAwaiter().GetResult();
+                Save("TimelineFilm", 1200, 264);
+                view.Frames = [];
+                view.ShowFrames = false;
+                Save("TimelineCompact", 540, 232);
+                view.ShowFrames = true;
+                selection.Clear();
                 view.Peaks = view.MicrophonePeaks = [];
             }
             view.AudioExpanded = false;
@@ -503,6 +572,7 @@ internal static class Program
         Kit.Prefs.EditorShortcuts.Clear();
         Assert(EditorKeys.Resolve("Ctrl+B") == EditKey.Split, "Default shortcuts restored");
         CheckLaneHeights();
+        CheckClipInfo();
         CheckPalette();
         CheckLiveLayout();
         Render();
@@ -639,6 +709,7 @@ internal static class Program
         Kit.Prefs.Theme = "light";
         Kit.Prefs.English = true;
         Kit.SetTheme();
+        CheckClipInfo();
         CheckPalette();
         view.ShowFrames = false;
         Render(720, 100);

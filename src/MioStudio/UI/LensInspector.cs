@@ -87,14 +87,22 @@ public sealed partial class StudioWindow
             HighlightChoice(steps, Array.IndexOf(ZoomSteps, Z().Scale));
         }, Times, .05));
         c.Children.Add(steps.Pad(-2, 3, -2, 1));
-        var timing = Z().TimingFor(P.Camera.Motion);
-        StackPanel Duration(bool entering) => Range(
-            entering ? L("进入时长", "Zoom in") : L("退出时长", "Zoom out"),
-            ZoomClip.MinTransition, Z().MaxTransition, entering ? timing.In : timing.Out,
-            seconds => Update(Z().WithTiming(entering, seconds, P.Camera.Motion), entering ? "enter" : "exit"),
-            x => $"{x:0.00} s", .01);
-        c.Children.Add(Duration(true));
-        c.Children.Add(Duration(false));
+        var shot = Z();
+        var (enter, leave) = shot.TimingFor(P.Camera);
+        var max = Math.Max(shot.MaxTransition, Math.Max(enter, leave));
+        var title = L("恢复全局时长", "Use global timing");
+        var reset = ActionButton("\uE777", title, () => Update(Z().UsePresetTiming()));
+        System.Windows.Automation.AutomationProperties.SetName(reset, title);
+        reset.IsEnabled = shot != shot.UsePresetTiming();
+        void Pin(bool entrance, double value)
+        {
+            Update(Z().WithTiming(entrance, value, P.Camera), entrance ? "enter" : "exit");
+            reset.IsEnabled = true;
+        }
+        static string Seconds(double value) => $"{value:0.00} s";
+        c.Children.Add(Range(L("进入时长", "Zoom in"), ZoomClip.MinTransition, max, enter, v => Pin(true, v), Seconds, .01));
+        c.Children.Add(Range(L("退出时长", "Zoom out"), ZoomClip.MinTransition, max, leave, v => Pin(false, v), Seconds, .01));
+        c.Children.Add(reset.Pad(0, 5, 0, 6));
         c.Children.Add(Note(L("进出动画可延伸至图层外，短镜头保持原速。",
             "Zooms can start early and finish late to maintain their speed on short layers.")));
     }

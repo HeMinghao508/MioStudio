@@ -40,25 +40,35 @@ public record Preferences
 
     internal static Preferences ForNewUser()
     {
-        var look = StylePreset.Default.Webcam!;
+        var look = StylePreset.NoPadding.Webcam!;
         var placement = look.Fixed ?? WebcamPlacement.Default;
         return new()
         {
-            UseDefaultPreset = true, Motion = StylePreset.Default.Camera!.Motion,
+            UseDefaultPreset = true, Motion = StylePreset.ForImports.Camera!.Motion,
             Webcam = placement with { Size = look.Size ?? placement.Size },
             WebcamMargin = look.Margin, WebcamRoundness = look.Roundness, WebcamMirror = look.Mirror
         };
     }
 
-    internal Project ApplyToNewProject(Project project)
+    // Older profiles lack a sequence. For ties keep the last stored entry first.
+    internal IEnumerable<KeyValuePair<string, StylePreset>> SavedPresets() =>
+        Styles.Reverse().OrderByDescending(pair => pair.Value.SavedOrder);
+
+    internal StylePreset? PersonalRecordingStyle() => SavedPresets()
+        .Select(pair => pair.Value).FirstOrDefault(style => StylePreset.IsNoPaddingName(style.Name));
+
+    internal Project ApplyToNewProject(Project project, bool recording = false)
     {
-        if (!UseDefaultPreset) return project.WithMotion(Motion);
-        var styled = StylePreset.Default.Apply(project);
+        if (!recording && !UseDefaultPreset) return project.WithMotion(Motion);
+        var preset = recording ? PersonalRecordingStyle() ?? StylePreset.NoPadding : StylePreset.ForImports;
+        var styled = preset.Apply(project);
         // Automatic styling must not pin a moving camera over the recorded path.
         // Applying a preset explicitly in the editor does restore its fixed placement.
         if (project.Webcam is { } capture && styled.Webcam is { } camera)
             styled = styled with { Webcam = camera with { Fixed = capture.Fixed, Size = capture.Size } };
-        // Choosing Smooth explicitly also resets sway and blur to the motion profile.
+        // Reapplying a matching motion mode would discard custom sway, blur and smoothing.
+        if (recording)
+            return MotionOverridden && Motion != styled.Camera.Motion ? styled.WithMotion(Motion) : styled;
         return MotionOverridden || Motion != styled.Camera.Motion ? styled.WithMotion(Motion) : styled;
     }
 
@@ -85,7 +95,7 @@ public record Preferences
         foreach (var (key, look) in AnnotationStyles.ToArray())
             if (look == null) AnnotationStyles.Remove(key);
         foreach (var (key, defaults) in DrawingTools.ToArray())
-            if (defaults?.Look == null) DrawingTools.Remove(key);
+            if (defaults?.Look == null || defaults.Loupe is { Valid: false }) DrawingTools.Remove(key);
         EditorShortcuts ??= [];
         TrackHeights ??= [];
         if (!MotionProfile.Presets.Contains(Motion)) Motion = MotionMode.Smooth;

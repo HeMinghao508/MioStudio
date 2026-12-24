@@ -55,9 +55,13 @@ internal sealed partial class Timeline
         e.Handled = true;
     }
 
+    // A narrow edit still needs at least half its width for moving the body.
+    // The renderer uses these same endpoints to paint the two trim tabs.
+    static double TrimTab(Rect rect) => Math.Min(8, rect.Width / 4);
+
     static Grip Handle(Rect rect, Point at)
     {
-        double grip = Math.Min(6, rect.Width * .24);
+        double grip = TrimTab(rect);
         return at.X - rect.X < grip ? Grip.Left : rect.Right - at.X < grip ? Grip.Right : Grip.Body;
     }
 

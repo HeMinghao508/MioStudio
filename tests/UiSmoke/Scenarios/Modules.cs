@@ -114,6 +114,7 @@ sealed partial class UiScenarios
         CheckThat(!Has("预览分辨率") && !Has("预览帧率") && Has("静帧模糊") && Has("预览安全区") &&
             Has("语言 (English)") && Has("主题"), "Settings keeps overlays and the bilingual language label");
         await CheckPreviewChoicesAsync();
+        await CheckMotionInspectorAsync();
         await Open("Input");
         CheckThat(Has("显示快捷键") && Has("快捷键记录") && !Has("鼠标点击") && !Has("键盘输入"),
             "Shortcut appearance and event list are separate from action sounds");
@@ -209,6 +210,11 @@ sealed partial class UiScenarios
         CheckLayout("Compact English editor");
         CheckThat(Tree(DockPart<ContentControl>(false, "View")).OfType<TextBlock>().Any(t => t.Text == "Language (简体中文)"),
             "English settings identify the Chinese language switch");
+        var tuning = Tree(DockPart<ContentControl>(false, "View")).OfType<DeveloperSettings>().Single();
+        CheckThat(Tree(tuning).OfType<TextBlock>().Any(t => t.Text == "Developer settings" && t.IsVisible) &&
+            Tree(tuning).OfType<Slider>().Select(Name).SequenceEqual(["Mass", "Stiffness", "Damping"]) &&
+            !Buttons(tuning).Any(b => Name(b) is "Custom camera motion" or "Developer settings"),
+            "English settings expose the spring controls directly below the heading");
         window.Width = 1470;
         window.Height = 936;
         await Task.Delay(300);

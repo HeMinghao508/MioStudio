@@ -18,6 +18,8 @@ void Check(bool condition, string label)
 }
 var standard = stage with { Zooms = [new(2, 6, 2, Follow: false)] };
 ZoomContinuity.Run(stage, Check);
+FollowMotion.Run(stage, Check);
+TunedMotion.Run(stage, Check);
 Check(At(standard, 1.98).Scale == 1 && At(standard, 2).Scale == 1, "No zoom before the clip");
 Check(At(standard, 2.322575).Scale is > 1.4f and < 1.43f, "Damped entry timing");
 Check(At(standard, 6).Scale == 1 && At(standard, 8).Scale == 1, "Release finishes inside the layer");

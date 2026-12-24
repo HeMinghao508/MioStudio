@@ -16,7 +16,7 @@ internal sealed partial class Timeline
     static readonly Typeface Icons = new(new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
 
     sealed record LayerStyle(string Symbol, string Accent, Brush Body, Pen Rim,
-        string Text = "#FFFFFF", Pen? DarkSelection = null, string LightThemeIcon = "Muted")
+        string Text = "#FFFFFF", string LightThemeIcon = "Muted")
     {
         public string IconColor => Dark ? Accent : LightThemeIcon;
     }
@@ -24,21 +24,22 @@ internal sealed partial class Timeline
     // Same order as Lane. The two recording channels live inside the video clip.
     static readonly LayerStyle[] Layers = [
         Shaded("\uE8B2", "#253B59", "#60A5FA"),
-        new("\uE8A3", "#7BB4FF", Gradient(B("#447FDA").Color, B("#305CA9").Color),
-            SoftRim("#92C5FF", "#5587D6")),
-        new("\uE7F0", "#B5C4D9", Gradient(B("#BCCADE").Color, B("#A6B7D0").Color),
-            SoftRim("#E1ECFC", "#8198BC"), "#182638", Stroke(B("#DC216AD2"), 2)),
-        new("\uE70F", "#B3C7B3", Gradient(B("#C1D3C1").Color, B("#A1B6A1").Color, B("#B3C7B3").Color),
-            SoftRim("#DCEADC", "#849F86"), "#182D20", Stroke(B("#DC2D5B41"), 2)),
+        new("\uE8A3", "#AD98FF", Gradient(B("#603FF9").Color, B("#492DE4").Color),
+            SoftRim("#A793FF", "#7453FF"), LightThemeIcon: "#4A27D5"),
+        new("\uE7F0", "#9FCCFF", Gradient(B("#3774BC").Color, B("#2A62AE").Color),
+            SoftRim("#C0DDFE", "#608BD4"), LightThemeIcon: "#184D94"),
+        new("\uE70F", "#FF9ABD", Gradient(B("#C24470").Color, B("#AB3061").Color),
+            SoftRim("#FFBBD7", "#CE527C"), LightThemeIcon: "#9A2251"),
         new("\uE8D6", "#58D9B0", Gradient(B("#27897B").Color, B("#1B665B").Color),
-            SoftRim("#73DBC6", "#339988"))
+            SoftRim("#73DBC6", "#339988"), LightThemeIcon: "#136457")
     ];
     static readonly LayerStyle SystemSound = Shaded("\uE767", "#164B61", "#38BDF8");
     static readonly LayerStyle Microphone = Shaded("\uE720", "#403568", "#A78BFA");
-    const double ClipRadius = 5.5;
+    const double ClipRadius = 8.5;
     static readonly Pen RimShade = Stroke(B("#500C0F18"), 2.6);
     static readonly Pen RimLight = Stroke(B("#70FFFFFF"), 1.4);
-    static readonly Pen SelectionRim = Stroke(B("#DCFFFFFF"), 2);
+    static readonly Pen DarkOutline = Stroke(B("#EF19172C"), 2.2);
+    static readonly Pen LightOutline = Stroke(Brushes.White, 2.2);
 
     // Keep the base color at mid-height and tint only the surface, never
     // the waveform, text or icons on top of it.
@@ -68,9 +69,8 @@ internal sealed partial class Timeline
         pen.Freeze();
         return pen;
     }
-    static readonly Brush ThumbnailShade = Gradient(B("#900B1525").Color, B("#1E071222").Color);
     static readonly double[] Intervals = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 28800, 86400];
-    static readonly Geometry Head = Geometry.Parse("M-5.8,0 L5.8,0 Q7,0 7,1.5 L7,6 Q7,7 6,8 L0,13 L-6,8 Q-7,7 -7,6 L-7,1.5 Q-7,0 -5.8,0 Z");
+    static readonly Geometry Head = Geometry.Parse("M0,14 L-4.4,10.1 A6,6 0 1 1 4.4,10.1 Z");
     const string Blue = "#579BFF";
     double dpi = 1;
 
@@ -83,7 +83,7 @@ internal sealed partial class Timeline
     }
 
     void Label(DrawingContext g, string value, double x, double y, string color, double width,
-        double size = 11, bool symbol = false, bool backdrop = false)
+        double size = 11, bool symbol = false)
     {
         if (width < size || string.IsNullOrEmpty(value)) return;
         var text = new FormattedText(value, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
@@ -93,8 +93,6 @@ internal sealed partial class Timeline
             MaxLineCount = 1,
             Trimming = TextTrimming.CharacterEllipsis
         };
-        if (backdrop)
-            g.DrawRoundedRectangle(B("#B30C1727"), null, new(x - 5, y - 8.8, text.Width + 10, 17.6), 4, 4);
         g.DrawText(text, new(x, y - text.Height / 2));
     }
 
@@ -140,13 +138,20 @@ internal sealed partial class Timeline
         if (hovered && mode == Mode.None && pointer.X >= Gutter && pointer.X <= Right && pointer.Y < Bottom)
         {
             var hit = Hit(pointer);
-            if (hit.Bounds.Width > 0 && !selected.Contains(hit.Span.Id))
+            if (hit.Bounds.Width > 0)
             {
                 var lane = hit.Span.Id.Lane;
                 double top = lane == Lane.Video ? Ruler : PrimaryEnd;
                 g.PushClip(new RectangleGeometry(new(Gutter - 1, top, WidthOfView + 2, Math.Max(0, Bottom - top))));
                 var shape = Surface.Contour(VisibleClip(hit.Bounds), ClipRadius);
-                g.DrawGeometry(B("#14FFFFFF"), RimLight, shape);
+                if (!selected.Contains(hit.Span.Id)) g.DrawGeometry(B("#12FFFFFF"), RimLight, shape);
+                var edge = Handle(hit.Bounds, pointer);
+                if (edge != Grip.Body)
+                {
+                    g.PushClip(shape);
+                    DrawTrimTab(g, hit.Bounds, edge, true, true);
+                    g.Pop();
+                }
                 g.Pop();
             }
             if (hit.Bounds.Width == 0 && ZoomSlot(pointer) is { } slot)
@@ -155,13 +160,12 @@ internal sealed partial class Timeline
                 double y = RowY(row), height = RowHeight(row), left = Math.Max(Gutter, X(slot.Start));
                 double right = Math.Min(Right, X(slot.End));
                 g.PushClip(new RectangleGeometry(new(Gutter, PrimaryEnd, WidthOfView, Bottom - PrimaryEnd)));
-                g.DrawRoundedRectangle(B("#453D8CFF"), new Pen(B(Blue), 1),
-                    new(left, y + 3, Math.Max(1, right - left), Math.Max(1, height - 6)), 5, 5);
-                var center = new Point(Math.Clamp(left + 13, Gutter + 10, Right - 10), VisibleCenter(y, height));
-                g.DrawEllipse(B("Accent"), null, center, 8, 8);
-                var ink = new Pen(Brushes.White, 1.4);
-                g.DrawLine(ink, new(center.X - 4, center.Y), new(center.X + 4, center.Y));
-                g.DrawLine(ink, new(center.X, center.Y - 4), new(center.X, center.Y + 4));
+                var zoomStyle = Layers[(int)Lane.Zoom];
+                g.DrawRoundedRectangle(B("#375F3CFF"), new Pen(B(zoomStyle.IconColor), 1),
+                    new(left, y + 2, Math.Max(1, right - left), height - 4), ClipRadius, ClipRadius);
+                if (right - left >= 18)
+                    Label(g, "\uE710", (left + right) / 2 - 7, VisibleCenter(y, height),
+                        zoomStyle.IconColor, 16, 14, true);
                 g.Pop();
             }
             Line(g, Dark ? "#55FFFFFF" : "#58000000", pointer.X, Ruler - 8, Bottom);
@@ -188,7 +192,6 @@ internal sealed partial class Timeline
         paintedSelection.UnionWith(selected);
         g.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
         g.DrawRoundedRectangle(B("Timeline"), null, new(1, Ruler - 1, ActualWidth - 2, Bottom - Ruler + 2), 8, 8);
-        g.DrawLine(new Pen(B("Line"), 1), new(Gutter - 7, Ruler + 6), new(Gutter - 7, Bottom - 6));
         Label(g, Gutter > 40 ? $"{Fps:0.##} fps" : $"{Fps:0}", 9, 13, "Dim", Gutter - 11, 10.5);
         DrawRuler(g);
         g.PushClip(new RectangleGeometry(new(0, Ruler, ActualWidth, Math.Max(0, Bottom - Ruler))));
@@ -271,12 +274,17 @@ internal sealed partial class Timeline
         for (long n = first; n <= last; n++)
         {
             double t = n * step, x = X(t);
-            if (x >= Gutter - 1 && Right - x > (frames ? 68 : 39))
-                Label(g, frames ? FrameLabel(t) : Clock(t), x + 2, 10.5, "Muted", Math.Max(44, step * Scale - 4), 10.5);
-            Line(g, "Dim", x, 18, Ruler - 4);
-            Line(g, Dark ? "#0DFFFFFF" : "#0E000000", x, Ruler + 1, Bottom - 1);
+            if (x >= Gutter && x < Right)
+            {
+                var label = new FormattedText(frames ? FrameLabel(t) : Clock(t), CultureInfo.CurrentCulture,
+                    FlowDirection.LeftToRight, Face, 10.5, B("Muted"), dpi);
+                var left = Math.Max(Gutter + 4, x - label.Width / 2);
+                if (left + label.Width <= Right) g.DrawText(label, new(left, 11 - label.Height / 2));
+            }
+            g.DrawEllipse(B("Dim"), null, new(x, 23), 1.8, 1.8);
+            Line(g, Dark ? "#12FFFFFF" : "#11000000", x, Ruler + 1, Bottom - 1);
             for (int j = 1; j < parts; j++)
-                Line(g, tick, X(t + j * step / parts), 22, Ruler - 4);
+                g.DrawEllipse(B(tick), null, new(X(t + j * step / parts), 23), .95, .95);
         }
         g.Pop();
     }
@@ -296,7 +304,7 @@ internal sealed partial class Timeline
         var label = row.Lane switch
         {
             Lane.Video => L("视频", "Video"),
-            Lane.Zoom => L("缩放", "Zoom"),
+            Lane.Zoom => L("镜头", "Zoom"),
             Lane.Caption => L("字幕", "CC"),
             Lane.Mark => L("标注", "Mark"),
             _ => L("音频", "Audio")
@@ -308,8 +316,8 @@ internal sealed partial class Timeline
         if (Gutter > 40) Label(g, label, expandable ? 29 : 32, center, "Muted", expandable ? 32 : Gutter - 42, 11.5);
         DrawDivider(g, y + height, false);
         g.PushClip(new RectangleGeometry(new(Gutter - 2, y, WidthOfView + 4, height)));
-        g.DrawRoundedRectangle(B(Dark ? "#17FFFFFF" : "#0F000000"), null,
-            new(Gutter, y + 2, WidthOfView, height - 4), 4, 4);
+        g.DrawRoundedRectangle(B(Dark ? "#08FFFFFF" : "#07000000"), null,
+            new(Gutter, y + 2, WidthOfView, height - 4), ClipRadius, ClipRadius);
         for (int n = FirstVisible(row); n < row.Items.Length; n++)
         {
             var span = row.Items[n];
@@ -321,38 +329,14 @@ internal sealed partial class Timeline
         g.Pop();
     }
 
-    string NameOf(SpanAt s)
-    {
-        int i = s.Id.Index;
-        return s.Id.Lane switch
-        {
-            Lane.Video => L($"片段 {i + 1:00}", $"Clip {i + 1:00}") +
-                (project.Clips[i].Speed == 1 ? "" : $"  ·  {project.Clips[i].Speed:0.##}×"),
-            Lane.Zoom => $"Zoom {i + 1}   ·   {project.Zooms[i].Scale:0.##}×",
-            Lane.Caption => project.Captions[i].Text.Replace('\n', ' '),
-            Lane.Mark => project.Annotations[i].Kind switch
-            {
-                "text" => project.Annotations[i].Text.Replace('\n', ' '),
-                var kind => MarkName(kind)
-            },
-            _ => Path.GetFileName(project.Audio[i].Path)
-        };
-    }
-
-    string ZoomLabel(SpanAt span, double space) => space switch
-    {
-        >= 93 => NameOf(span),
-        >= 69 => $"Zoom {project.Zooms[span.Id.Index].Scale:0.##}×",
-        _ => "Zoom"
-    };
-
     Rect VisibleClip(Rect bounds)
     {
-        double x = Math.Max(bounds.Left, Gutter - 10);
-        return new(x, bounds.Y, Math.Min(bounds.Right, Right + 10) - x, bounds.Height);
+        // Extend beyond the continuous corners when the real trim edge is off screen.
+        double x = Math.Max(bounds.Left, Gutter - 16);
+        return new(x, bounds.Y, Math.Min(bounds.Right, Right + 16) - x, bounds.Height);
     }
 
-    void DrawClip(DrawingContext g, SpanAt span, Rect bounds)
+    void DrawClip(DrawingContext g, SpanAt span, Rect bounds, bool draggingClip = false)
     {
         var style = Layers[(int)span.Id.Lane];
         double left = Math.Max(bounds.Left, Gutter), right = Math.Min(bounds.Right, Right);
@@ -362,57 +346,44 @@ internal sealed partial class Timeline
         var shape = Surface.Contour(visible, ClipRadius);
         g.DrawGeometry(style.Body, RimShade, shape);
         g.PushClip(shape);
-        double center = video ? bounds.Y + (bounds.Height - SoundHeight) / 2 : VisibleCenter(bounds.Y, bounds.Height);
-        if (video)
+        var content = new Rect(left, bounds.Top, right - left, bounds.Height);
+        bool backing = false;
+        if (video && !draggingClip)
         {
             var clip = project.Clips[span.Id.Index];
-            bool film = ShowFrames && Frames.Length > 0;
-            if (film)
-            {
-                double imageHeight = bounds.Height - SoundHeight - 4;
-                double tile = Math.Max(16, imageHeight * Frames[0].PixelWidth / Frames[0].PixelHeight);
-                for (double x = bounds.Left + Math.Floor((left - bounds.Left) / tile) * tile; x < right; x += tile)
-                {
-                    double t = clip.In + (x - bounds.Left) / Scale * clip.Speed;
-                    int frame = Math.Clamp((int)(t / project.SourceDuration * Frames.Length), 0, Frames.Length - 1);
-                    g.DrawImage(Frames[frame], new(x, bounds.Y + 2, tile + .25, imageHeight));
-                }
-                g.DrawRectangle(ThumbnailShade, null, visible);
-                center = bounds.Top + 13;
-            }
             if (ChannelCount > 0)
             {
+                content.Height -= AudioExpanded ? SoundHeight : VideoWaveHeight(bounds.Height);
                 DrawClipAudio(g, clip, bounds, visible);
-                if (!film && !AudioExpanded) center -= VideoWaveHeight(bounds.Height) / 2;
+            }
+            if (ShowFrames && Frames.Length > 0)
+            {
+                DrawFilm(g, clip, bounds, content);
+                backing = true;
             }
         }
-        else if (span.Id.Lane == Lane.Sound)
+        else if (span.Id.Lane == Lane.Sound && !draggingClip)
         {
             var audio = project.Audio[span.Id.Index];
-            if (audioPeaks.TryGetValue(audio.Path, out var wave))
+            if (audioPeaks.TryGetValue(audio.Path, out var wave) && wave.Peaks.Length > 0)
+            {
                 DrawWave(g, bounds, left, right, audio.In - wave.Start, audio.Speed, wave.End - wave.Start,
                     wave.Peaks, "#70C1FFE5", WaveChannel.Music, span.Id.Index);
+                backing = true;
+            }
         }
-        bool zoomClip = span.Id.Lane == Lane.Zoom;
-        double margin = zoomClip && right - left < 53 ? 4 : 10;
-        double space = right - left - 2 * margin;
-        string text = zoomClip ? ZoomLabel(span, space) : NameOf(span);
-        if (video && right - left > 170) text += $"   ·   {span.End - span.Start:0.##}s";
-        Label(g, text, left + margin, center, style.Text, space, 11.5,
-            backdrop: video && ShowFrames && Frames.Length > 0);
+        double top = video ? Ruler : PrimaryEnd;
+        content.Intersect(new Rect(Gutter, top, WidthOfView, Math.Max(0, Bottom - top)));
+        if (!content.IsEmpty) DrawClipInfo(g, span, content, backing);
         bool focus = selected.Contains(span.Id);
-        if (focus)
-        {
-            foreach (double x in new[] { bounds.Left + 2, bounds.Right - 5 })
-                if (x > Gutter - 5 && x < Right) g.DrawRoundedRectangle(style.DarkSelection?.Brush ?? Brushes.White, null,
-                    new(x, bounds.Y + bounds.Height * .26, 2.4, bounds.Height * .48), 1.2, 1.2);
-        }
+        DrawTrimTab(g, bounds, Grip.Left, focus);
+        DrawTrimTab(g, bounds, Grip.Right, focus);
         g.Pop();
         if (focus)
         {
-            g.DrawGeometry(null, style.DarkSelection ?? SelectionRim, shape);
+            g.DrawGeometry(null, Dark ? LightOutline : DarkOutline, shape);
             if (visible.Width > 9 && visible.Height > 9)
-                g.DrawGeometry(null, style.DarkSelection == null ? RimShade : RimLight,
+                g.DrawGeometry(null, Dark ? RimShade : RimLight,
                     Surface.Contour(Rect.Inflate(visible, -1.65, -1.65), ClipRadius - 1.65));
         }
         else g.DrawGeometry(null, style.Rim, shape);
@@ -440,19 +411,20 @@ internal sealed partial class Timeline
 
     void DrawDrag(DrawingContext g)
     {
-        g.PushClip(new RectangleGeometry(new(Gutter - 1, Ruler, WidthOfView + 2, Bottom - Ruler)));
+        // Scrolled layers stay behind the pinned video, including during drag.
+        double top = grabbed.Id.Lane == Lane.Video ? Ruler : PrimaryEnd;
+        g.PushClip(new RectangleGeometry(new(Gutter - 1, top, WidthOfView + 2, Math.Max(0, Bottom - top))));
         g.PushOpacity(.82);
         foreach (var (span, rect) in paintedClips)
         {
             if (!selected.Contains(span.Id)) continue;
-            g.DrawRoundedRectangle(B("#9F101012"), null, rect, 4, 4);
-            var a = X(span.Start + (grip == Grip.Right ? 0 : delta));
-            var b = X(span.End + (grip == Grip.Left ? 0 : delta));
-            var ghost = new Rect(a, rect.Y, Math.Max(2, b - a - 1), rect.Height);
-            var style = Layers[(int)span.Id.Lane];
-            g.DrawRoundedRectangle(style.Body, style.Rim, ghost, 4, 4);
-            Label(g, NameOf(span), Math.Max(a, Gutter) + 8, rect.Top + rect.Height / 2, style.Text,
-                Math.Min(b, Right) - Math.Max(a, Gutter) - 16);
+            g.DrawGeometry(B("#9F101012"), null, Surface.Contour(VisibleClip(rect), ClipRadius));
+            var preview = span with
+            {
+                Start = grip == Grip.Right ? span.Start : span.Start + delta,
+                End = grip == Grip.Left ? span.End : span.End + delta
+            };
+            DrawClip(g, preview, ClipBounds(preview, rect.Top - 2, rect.Height + 4), draggingClip: true);
         }
         g.Pop();
         g.Pop();

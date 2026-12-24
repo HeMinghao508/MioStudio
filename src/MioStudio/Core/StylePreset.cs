@@ -6,9 +6,9 @@ public sealed record StylePreset(SceneStyle? Scene = null, CursorStyle? Cursor =
     CameraStyle? Camera = null, CaptionStyle? Captions = null, ActionSounds? Sounds = null,
     ShortcutStyle? Shortcuts = null, string? Name = null)
 {
-    // Portable values from the editor's “默认” preset. Keep project-file defaults
-    // independent so opening an older project never restyles missing fields.
-    internal static StylePreset Default { get; } = new(
+    // Preserve the existing appearance of imported videos independently of
+    // the recording preset and of defaults used to read older project files.
+    internal static StylePreset ForImports { get; } = new(
         Scene: new()
         {
             Wallpaper = "Midnight", Color = "#FF93C2", Color2 = "#5ABFFF",
@@ -34,6 +34,25 @@ public sealed record StylePreset(SceneStyle? Scene = null, CursorStyle? Cursor =
             Mirror = false, AvoidCursor = true, Shrink = .3f, Blur = 2,
             PhysicalShadow = true, LightAngle = 325, Softness = 1, Shadow = .5f
         }
+    };
+
+    internal const string NoPaddingChinese = "无留白", NoPaddingEnglish = "No padding";
+    internal static bool IsNoPaddingName(string? name)
+    {
+        var label = name?.Trim();
+        return label == NoPaddingChinese || string.Equals(label, NoPaddingEnglish, StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static StylePreset NoPadding { get; } = ForImports with
+    {
+        Scene = ForImports.Scene! with { Padding = 0, Border = false, BorderWidth = .5f },
+        Cursor = ForImports.Cursor! with { Smooth = .37f },
+        Camera = new(Blur: 3, SafeArea: .32f, Motion: MotionMode.Responsive)
+        {
+            Tuning = new(Enabled: true, Tracking: .5f)
+        },
+        Webcam = ForImports.Webcam! with { Roundness = .45f },
+        Voice = null
     };
 
     // A profile-local sequence keeps rapid saves ordered even if the system clock changes.
@@ -154,11 +173,13 @@ public sealed record AnnotationLook(string Color, float Glow, float Shadow, bool
 // Per-tool memory is independent of the four named slots and contains no
 // project text, position, media, direction or time range.
 public sealed record DrawingDefaults(AnnotationLook Look, float? Width = null, float? Height = null,
-    SpotlightStyle? Light = null)
+    SpotlightStyle? Light = null, LoupeStyle? Loupe = null)
 {
     public Annotation Apply(Annotation fresh)
     {
         var mark = Look.Apply(fresh);
+        if (fresh.Kind == "loupe" && Loupe is { Valid: true })
+            mark = mark with { Loupe = Loupe };
         if (fresh.Kind == "spotlight" && Light != null)
             mark = mark with { Spot = Light with { Follow = fresh.Light.Follow && Light.Follow } };
         return mark with

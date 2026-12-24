@@ -10,7 +10,6 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using MioStudio.Core;
 using MioStudio.Media;
-using MioStudio.Rendering;
 using static MioStudio.UI.Kit;
 using Path = System.IO.Path;
 
@@ -35,6 +34,8 @@ public sealed partial class StudioWindow : Window
     StackPanel editorBrand = null!;
     TextBlock homeTitle = null!;
     StackPanel homeTools = null!;
+    TextBlock maximizeIcon = null!;
+    string MaximizeGlyph => WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
     TextBlock title = null!;
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(nint handle, int attribute, ref int value, int size);
 
@@ -55,6 +56,7 @@ public sealed partial class StudioWindow : Window
         SourceInitialized += (_, _) => NativeTheme();
         Content = layout;
         DrawShell();
+        StateChanged += (_, _) => maximizeIcon.Text = MaximizeGlyph;
         AllowDrop = true;
         Drop += async (_, e) =>
         {
@@ -98,10 +100,13 @@ public sealed partial class StudioWindow : Window
         PressMenu.Attach(settings, SettingsMenu);
         var open = ActionButton("\uE8E5", L("打开工程或视频", "Open project or video"), OpenDialog);
         homeTools = Row(open.Pad(0, 0, 8, 0), settings, FeedbackMenu.Trigger().Pad(5, 0, 8, 0));
+        var maximize = Tool(MaximizeGlyph, L("切换最大化", "Maximize / Restore"),
+            () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
+        maximizeIcon = (TextBlock)maximize.Content;
         var buttons = Row(
             homeTools,
             Tool("\uE921", L("最小化", "Minimize"), () => WindowState = WindowState.Minimized),
-            Tool("\uE922", L("切换最大化", "Maximize / Restore"), () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized),
+            maximize,
             Tool("\uE8BB", L("关闭", "Close"), Close)).Pad(0, 0, TitleInset, 0);
         foreach (var b in buttons.Children.OfType<Button>())
             if (b.Content is TextBlock symbol) { symbol.FontSize = 11; symbol.Foreground = B("Muted"); }
@@ -255,18 +260,21 @@ public sealed partial class StudioWindow : Window
                     Pointer = track ?? PointerTrack.Empty,
                     Webcam = webcam,
                     PointerPath = pointerPath
-                });
+                }, recording: track != null);
                 if (track != null)
                 {
                     if (track.DisplayKeys is { Length: > 0 })
                         project = project with { ShowAllKeys = true, Cursor = project.Cursor with { ShowKeys = true } };
-                    project = project with { Zooms = Camera.Suggest(project) };
                     path = Path.ChangeExtension(path, ".miostudio");
                     ProjectStore.Save(path, project);
                     isFile = true;
                 }
             }
-            if (history == null) await StopHomePreview();
+            if (history == null)
+            {
+                await StopHomePreview();
+                homeMaximized = WindowState == WindowState.Maximized;
+            }
             ReleaseEditor();
             if (history != null) ForgetRecovery();
             bool example = path.Equals(Sample, StringComparison.OrdinalIgnoreCase);

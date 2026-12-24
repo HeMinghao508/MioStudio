@@ -57,7 +57,8 @@ public sealed partial class StudioWindow
             Brush("ellipse", L("椭圆", "Ellipse")),
             Brush("text", L("文字", "Text")),
             Brush("blur", L("区域模糊", "Blur region")),
-            Brush("spotlight", L("聚光灯", "Spotlight")));
+            Brush("spotlight", MarkName("spotlight")),
+            Brush("loupe", MarkName("loupe")));
         var dock = Box(tools.Inset(2), "Panel", 10);
         var compact = Tool("\uE70F", L("标注工具", "Annotation tools"), () => { }, false, 28);
         PressMenu.Attach(compact, PreviewTools);
@@ -69,7 +70,8 @@ public sealed partial class StudioWindow
         var actions = Row(dock, compact, resolution.Pad(6, 0, 0, 0), rate.Pad(4, 0, 0, 0));
 
         previousVolume = 1;
-        volumeTrack = new EditorSlider { Width = 96, Minimum = 0, Maximum = 1, Value = 1 };
+        const double compactVolume = 80, fullVolume = 96;
+        volumeTrack = new EditorSlider { Width = fullVolume, Minimum = 0, Maximum = 1, Value = 1 };
         volumeTrack.ToolTip = L("预览音量，不影响导出", "Monitor volume, does not affect export");
         volumeLabel = Txt(Percent(1), 11, "Muted").Pad(6, 0, 0, 0);
         volumeLabel.MinWidth = 35;
@@ -102,20 +104,24 @@ public sealed partial class StudioWindow
         double toolsWidth = tools.Children.OfType<Button>().Sum(b => b.Width) + 4;
         footer.SizeChanged += (_, e) =>
         {
-            double free = e.NewSize.Width - fixedWidth;
-            bool full = free >= toolsWidth + MeterWidth + 8;
+            // Reserve room for an operable slider before expanding the annotation menu.
+            // Its 38 px thumb keeps at least 42 px of travel even with both panels open.
+            double free = e.NewSize.Width - fixedWidth - 8;
+            bool full = free >= toolsWidth + MeterWidth + compactVolume;
             dock.Visibility = full ? Visibility.Visible : Visibility.Collapsed;
             compact.Visibility = full ? Visibility.Collapsed : Visibility.Visible;
             free -= full ? toolsWidth : compact.Width;
-            gauge.Visibility = free >= MeterWidth + 4 ? Visibility.Visible : Visibility.Collapsed;
-            free -= MeterWidth + 8;
-            bool slider = free >= volumeTrack.Width;
+            bool slider = free >= compactVolume;
+            bool showMeter = free >= MeterWidth + (slider ? compactVolume : 0);
+            gauge.Visibility = showMeter ? Visibility.Visible : Visibility.Collapsed;
+            if (showMeter) free -= MeterWidth;
             volume.Visibility = slider ? Visibility.Visible : Visibility.Collapsed;
+            volumeTrack.Width = Math.Clamp(Math.Floor(free), compactVolume, fullVolume);
             if (slider) free -= volumeTrack.Width;
             bool showGain = slider && free >= volumeLabel.MinWidth + 6;
             volumeLabel.Visibility = showGain ? Visibility.Visible : Visibility.Collapsed;
             if (showGain) free -= volumeLabel.MinWidth + 6;
-            readout.Visibility = free >= readout.Width + 6 ? Visibility.Visible : Visibility.Collapsed;
+            readout.Visibility = showMeter && free >= readout.Width + 6 ? Visibility.Visible : Visibility.Collapsed;
         };
         return footer;
     }

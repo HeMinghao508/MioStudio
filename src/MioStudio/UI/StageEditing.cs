@@ -17,7 +17,8 @@ public sealed partial class StudioWindow
     static readonly Dictionary<string, EditKey> MarkCommands = new()
     {
         ["text"] = EditKey.Text, ["arrow"] = EditKey.Arrow, ["line"] = EditKey.Line, ["rect"] = EditKey.Rectangle,
-        ["ellipse"] = EditKey.Ellipse, ["dashed"] = EditKey.Dashed, ["blur"] = EditKey.Blur, ["spotlight"] = EditKey.Spotlight
+        ["ellipse"] = EditKey.Ellipse, ["dashed"] = EditKey.Dashed, ["blur"] = EditKey.Blur, ["spotlight"] = EditKey.Spotlight,
+        ["loupe"] = EditKey.Loupe
     };
     static readonly string[] MarkTools = [.. MarkCommands.Keys];
     static bool IsFrameTool(string kind) => Annotation.IsBox(kind) || kind is "ellipse" or "blur";
@@ -96,8 +97,11 @@ public sealed partial class StudioWindow
         SpotlightStyle? light = mark.Kind == "spotlight" ? mark.Light : null;
         if (light != null && P.Pointer.Samples.Length == 0)
             light = light with { Follow = previous?.Light?.Follow ?? true };
+        LoupeStyle? glass = mark.Kind == "loupe" ? mark.Glass : null;
+        if (glass != null && P.Pointer.Samples.Length == 0)
+            glass = glass with { Follow = previous?.Loupe?.Follow ?? false };
         Prefs.DrawingTools[mark.Kind] = new(AnnotationLook.Take(mark),
-            resized ? mark.Width : previous?.Width, resized ? mark.Height : previous?.Height, light);
+            resized ? mark.Width : previous?.Width, resized ? mark.Height : previous?.Height, light, glass);
     }
 
     void AddMark(string kind)
@@ -106,13 +110,29 @@ public sealed partial class StudioWindow
         Pause();
         selection.Clear();
         timeline.Refresh();
-        drawTool = kind == "spotlight" ? null : kind;
+        drawTool = kind is "spotlight" or "loupe" ? null : kind;
         OpenTab(Tab.Mark);
-        if (kind != "spotlight") return;
+        if (drawTool != null) return;
 
         var (start, end) = Interval(3);
         var pose = CurrentView();
         var center = pose.ToScene(new(.5f, .5f));
+        if (kind == "loupe")
+        {
+            // Use the current hotspot when visible, but keep a newly placed
+            // lens steady while the pointer works inside it.
+            if (stagePointer.VisiblePosition(P, StageTime, out _) is { } pointer && pose.Crop.Contains(pointer))
+            {
+                var point = pose.Frame.Map(pose.Crop, pointer);
+                if (SkiaSharp.SKRect.Create(1, 1).Contains(pose.ToScreen(point))) center = point;
+            }
+            float size = .8f * Math.Min(1, 1 / (float)P.Aspect) / pose.Scale;
+            var mark = NewDrawing(new(start, end, kind, X: center.X, Y: center.Y, Width: size)
+                { Loupe = LoupeStyle.Default });
+            var style = mark.Glass with { Follow = mark.Glass.Follow && P.Pointer.Samples.Length > 0 };
+            PlaceMark(mark with { Height = mark.Width * (float)P.Aspect, Loupe = style });
+            return;
+        }
         float diameter = .25f / pose.Scale;
         PlaceMark(NewDrawing(new(start, end, kind, X: center.X, Y: center.Y, Width: diameter,
             Height: Math.Min(1, diameter * (float)P.Aspect))
@@ -135,6 +155,7 @@ public sealed partial class StudioWindow
 
     Annotation StageMark(Annotation mark)
     {
+        if (mark.Kind == "loupe") return LoupeTrack.Resolve(mark, P, StageTime, stagePointer, CurrentView());
         if (mark.Kind != "spotlight") return mark;
         var pose = CurrentView();
         var resolved = Spotlight.Resolve(mark, P, StageTime, stagePointer, pose.Frame, pose.Crop);
@@ -282,6 +303,7 @@ public sealed partial class StudioWindow
         }
         else
         {
+            if (m.Kind == "loupe" && m.Glass.Follow) m = m with { Loupe = m.Glass with { Follow = false } };
             if (m.Spot is { Follow: true } light) m = m with { Spot = light with { Follow = false } };
             draft = d.Handle != BoxHandle.Move ? AnnotationGeometry.Resize(m, d.Handle, delta, P.Aspect, constrain) : m with
             {
@@ -321,7 +343,7 @@ public sealed partial class StudioWindow
         else if (mark != null && gesture != null)
         {
             if (mark.Width != gesture.Original.Width || mark.Height != gesture.Original.Height)
-                RememberDrawing(mark.Kind == "spotlight" ? mark with { Spot = gesture.Original.Spot } : mark, resized: true);
+                RememberDrawing(mark with { Spot = gesture.Original.Spot, Loupe = gesture.Original.Loupe }, resized: true);
             if (gesture.Index < 0) PlaceMark(mark);
             else Commit(P with { Annotations = P.Annotations.Replace(gesture.Index, mark) }, null, true);
         }

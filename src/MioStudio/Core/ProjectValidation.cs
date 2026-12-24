@@ -28,7 +28,7 @@ internal static class ProjectValidation
                 m.OriginalFrame is { } f && (f.Aspect is < .05 or > 20 || f.Padding is < 0 or > .48f || f.Width is <= 0 or > 1 ||
                     f.Height is <= 0 or > 20 || f.X is < 0 or > 1 || f.Y is < 0 or > 1) ||
                 m.Glow is < 0 or > 1 || m.Shadow is < 0 or > 1 ||
-                m.Spot is { Shape: not ("circle" or "ellipse" or "rect") }) ||
+                m.Loupe is { Valid: false } || m.Spot is { Shape: not ("circle" or "ellipse" or "rect") }) ||
             p.Zooms.Any(z => z is null || z.Scale <= 0 || !float.IsFinite(z.Scale) ||
                 !float.IsFinite(z.Transition) || z.ExitTransition is <= 0) ||
             p.Shortcuts is not { Valid: true } || p.Sounds is not { Valid: true } ||

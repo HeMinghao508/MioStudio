@@ -13,7 +13,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.7.69</Version>
+    <Version>0.7.70</Version>
     <Company>He Mio</Company>
     <Authors>He Mio</Authors>
     <Copyright>Copyright © 2026 He Mio</Copyright>

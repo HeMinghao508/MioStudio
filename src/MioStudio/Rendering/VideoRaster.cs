@@ -2,15 +2,14 @@ using SkiaSharp;
 
 namespace MioStudio.Rendering;
 
-// The video is the only layer drawn across disjoint bands. Every canvas sees
-// the original full-sized matrix and sampling rectangle. Moving the origin
+// Each band sees the original matrix and sampling rectangle. Moving the origin
 // or clipping the source rectangle would change bilinear rounding at a seam.
 internal sealed class VideoRaster
 {
     private readonly RowWorkers _rows = new();
-    private const int MaxBands = 8;
+    internal const int MaxBands = 8;
 
-    // These views borrow a single shutter raster. Their owner must dispose
+    // These views borrow a single raster. Their owner must dispose
     // them before replacing that bitmap. Never retain a WPF or caller buffer.
     internal sealed class Views(SKBitmap target) : IDisposable
     {

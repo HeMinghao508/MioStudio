@@ -15,6 +15,7 @@ public sealed partial class StudioWindow
     readonly RecordingAudio mic, speaker;
     AudioDevice? camera;
     WebcamWindow? webcamWindow;
+    bool homeMaximized;
 
     void CloseWebcam()
     {
@@ -67,31 +68,49 @@ public sealed partial class StudioWindow
     {
         ReleaseEditor();
         body.Content = null;
-        if (history != null) ForgetRecovery();
+        bool returning = history != null;
+        if (returning) ForgetRecovery();
         history = null;
         saved = null;
         projectPath = null;
         UpdateTitle();
-        if (WindowState == WindowState.Maximized) WindowState = WindowState.Normal;
-        var root = GridOf([0, 14, 322]);
-        root.MaxWidth = 1080;
-        root.MaxHeight = 550;
-        root.Margin = new(16, 6, 16, 16);
-        var content = Stack();
-        var record = Btn(Row(new Ellipse { Width = 13, Height = 13, Fill = Brushes.White }, Txt(L("开始录制", "Start recording"), 15, "#FFFFFF", true).Pad(10, 0, 0, 0)),
-            () => _ = RecordAsync(), "#DA464A");
-        record.Height = 44;
-        var capture = GridOf([0], 0, -1);
-        capture.Children.Add(Scroll(content.Pad(18, 14, 18, 0)));
-        capture.Children.Add(record.Pad(18, 10, 18, 17).At(0, 1));
-        root.Children.Add(Box(capture, "Panel", 17));
+        // Opening an editor maximizes the window. Rebuilding the recorder for a
+        // menu choice or theme change must leave the current window alone.
+        if (returning) WindowState = homeMaximized ? WindowState.Maximized : WindowState.Normal;
+
+        var viewport = GridOf([0]).Pad(16, 6, 16, 16);
+        var root = GridOf([0, 14, 0]);
+        root.ColumnDefinitions[0].Width = new(1.65, GridUnitType.Star);
+        root.ColumnDefinitions[2].MinWidth = 322;
+        root.Children.Add(Box(RecordingOptions(), "Panel", 17));
+        root.Children.Add(Box(Projects().Pad(12, 10, 12, 14), "Panel", 17).At(2));
+        viewport.Children.Add(root);
+        viewport.SizeChanged += (_, e) =>
+        {
+            // Keep the outside gutters independent of the controls' scale.
+            double scale = Math.Clamp(Math.Min(e.NewSize.Width / 1120, e.NewSize.Height / 660), 1, 1.25);
+            root.LayoutTransform = scale == 1 ? Transform.Identity : new ScaleTransform(scale, scale);
+        };
+        body.Content = viewport;
+    }
+
+    Grid RecordingOptions()
+    {
+        var content = GridOf([0], 0, 0, -1, 0, 0, 0, 0, 0, -1).Pad(20, 8, 20, 18);
+        var rows = content.RowDefinitions;
+        rows[0].Height = new(2.5, GridUnitType.Star);
+        rows[1].Height = new(1.15, GridUnitType.Star);
+        rows[7].MaxHeight = 74;
+        content.Children.Add(new Viewbox
+        {
+            Child = Wordmark(48, 27), MaxHeight = 62, HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 20, 0, 14)
+        });
+
         try { if (target == null && RecorderService.GetTargets() is { Count: > 0 } targets) target = targets[0]; }
         catch (Exception e) { App.Log(e); }
-        var brand = Wordmark(48, 27);
-        brand.HorizontalAlignment = HorizontalAlignment.Center;
-        content.Children.Add(brand);
-        var fps = MenuButton($"{Prefs.CaptureFps} fps", () => Preferences.CaptureRates.Select(n => ($"{n} fps", (Action)(() => { Prefs.CaptureFps = n; Home(); }))));
-        var select = MenuButton(target?.Name ?? L("选择录制来源", "Select source"), () =>
+        var fps = DevicePicker.Choice($"{Prefs.CaptureFps} fps", () => Preferences.CaptureRates.Select(n => ($"{n} fps", (Action)(() => { Prefs.CaptureFps = n; Home(); }))));
+        var select = DevicePicker.Choice(target?.Name ?? L("选择录制来源", "Select source"), () =>
             RecorderService.GetTargets().Select(t => ((t.IsWindow ? L("窗口  ·  ", "Window  ·  ") : "") + t.Name, (Action)(() =>
             {
                 target = t;
@@ -99,17 +118,24 @@ public sealed partial class StudioWindow
                 Home();
             }))), 192);
         var source = Pair(Txt(L("录制来源", "Source"), 14, "Text", true), Row(select, fps.Pad(8, 0, 0, 0)));
-        var divider = Separator();
-        content.Children.Add(source);
-        content.Children.Add(divider);
-        content.Children.Add(speaker.View());
-        content.Children.Add(mic.View());
+        content.Children.Add(source.At(0, 1));
+        content.Children.Add(Separator().Pad(0, 4, 0, 6).At(0, 2));
+        for (int i = 3; i <= 6; i++)
+        {
+            var rule = Separator().Pad(0, 0, 0, 0);
+            rule.VerticalAlignment = VerticalAlignment.Bottom;
+            rule.Opacity = .45;
+            rule.IsHitTestVisible = false;
+            content.Children.Add(rule.At(0, i));
+        }
+        content.Children.Add(speaker.View().At(0, 3));
+        content.Children.Add(mic.View().At(0, 4));
         content.Children.Add(DevicePicker.Create("\uE714", L("摄像头 · 叠加", "Camera overlay"), camera,
             RecorderService.GetCameras, device => { ChooseWebcam(device); Home(); })
-            .Tip(L("拖动小窗定位，滚轮调大小。开录后预览自动隐藏。", "Drag to position, scroll to resize. The preview hides when recording starts.")));
-        var clock = MenuButton(Prefs.Countdown == 0 ? L("关闭", "Off") : Prefs.Countdown + " s", () =>
+            .Tip(L("拖动小窗定位，滚轮调大小。开录后预览自动隐藏。", "Drag to position, scroll to resize. The preview hides when recording starts.")).At(0, 5));
+        var clock = DevicePicker.Choice(Prefs.Countdown == 0 ? L("关闭", "Off") : Prefs.Countdown + " s", () =>
             Preferences.Countdowns.Select(n => (n == 0 ? L("关闭", "Off") : n + " s", (Action)(() => { Prefs.Countdown = n; Home(); }))));
-        content.Children.Add(Pair(Row(Glyph("\uE916", 16, "Muted").Pad(0, 0, 12, 0), Txt(L("倒计时", "Countdown"))), clock).Pad(0, 6, 0, 0));
+        content.Children.Add(Pair(Row(Glyph("\uE916", 16, "Muted").Pad(0, 0, 12, 0), Txt(L("倒计时", "Countdown"))), clock).At(0, 6));
 
         var keyRow = GridOf([28, 0]);
         keyRow.Children.Add(Glyph("\uE765", 16, "Muted"));
@@ -118,18 +144,13 @@ public sealed partial class StudioWindow
             Prefs.ShowAllKeysOnCapture = enabled;
             SavePrefs();
         }).At(1));
-        content.Children.Add(keyRow.Tip(L("开启后，录制会保存单键和组合键的键名。", "When enabled, recordings save individual key names and shortcuts.")));
+        content.Children.Add(keyRow.Tip(L("开启后，录制会保存单键和组合键的键名。", "When enabled, recordings save individual key names and shortcuts.")).At(0, 7));
 
-        capture.SizeChanged += (_, e) =>
-        {
-            bool compact = e.NewSize.Height < 440;
-            brand.Margin = new(0, compact ? 8 : 16, 0, compact ? 18 : 28);
-            divider.Margin = new(0, compact ? 6 : 9, 0, compact ? 6 : 9);
-            keyRow.Margin = new(0, compact ? 8 : 12, 2, 4);
-        };
-
-        root.Children.Add(Box(Projects().Pad(12, 10, 12, 14), "Panel", 17).At(2));
-        body.Content = root;
+        var record = Btn(Row(new Ellipse { Width = 13, Height = 13, Fill = Brushes.White },
+            Txt(L("开始录制", "Start recording"), 15, "#FFFFFF", true).Pad(10, 0, 0, 0)), () => _ = RecordAsync(), "#DA464A");
+        record.Height = 44;
+        content.Children.Add(record.Pad(0, 12, 0, 0).At(0, 8));
+        return content;
     }
 
     Task StopHomePreview()

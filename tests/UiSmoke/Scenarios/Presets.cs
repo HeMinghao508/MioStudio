@@ -46,17 +46,18 @@ sealed partial class UiScenarios
             ClickVisible(Control("保存"));
             if (CurrentMenuPanel() != null) throw new Exception("Saving a preset did not close the list");
         }
-        Press(Control("默认"), Key.Delete);
+        Press(Control("无留白"), Key.Delete);
         CheckThat(presetPrefs.UseDefaultPreset == !legacy && CurrentMenuPanel() == panel && Input().Text == "预设 1" &&
-            Control("默认").IsVisible && Tree(panel).OfType<TextBlock>().Single(t => t.Text == "内置").IsVisible &&
-            !Buttons(panel).Any(b => Name(b) is "删除" or "确认删除" or "恢复默认外观" or "保存与管理预设…") &&
+            Control("无留白").IsVisible && Tree(panel).OfType<TextBlock>().Single(t => t.Text == "内置").IsVisible &&
+            !Buttons(panel).Any(b => Name(b) is "默认" or "删除" or "确认删除" or "恢复默认外观" or "保存与管理预设…") &&
             !Tree(panel).OfType<TextBlock>().Any(t => t.Text is "恢复默认外观" or "保存与管理预设…"),
-            "The editor offers one read-only 默认 on an empty preset list without an extra dialog or reset command");
+            "The editor offers a single built-in 无留白 on an empty preset list");
         await Save("PresetMenu");
         ClosePanel();
         presetPrefs.English = true;
         panel = PresetPanel();
-        CheckThat(Control("Default").IsVisible && Control("Save").IsEnabled, "The preset panel follows the UI language");
+        CheckThat(Control("No padding").IsVisible && !Buttons(panel).Any(b => Name(b) == "Default") &&
+            Control("Save").IsEnabled, "The preset panel follows the UI language");
         ClosePanel();
         presetPrefs.English = false;
         var sounds = new ActionSounds(true, true, "mechanical", .62f, .37f);
@@ -190,38 +191,56 @@ sealed partial class UiScenarios
         Run("Travel", false);
         presetPrefs.Styles["Personal"] = new(Camera: new(Blur: 1.75f), Name: "默认");
         ApplyPreset("默认");
-        CheckThat(Project().Camera.Blur == 1.75f,
-            "A personal preset named 默认 remains editable and takes precedence");
+        CheckThat(Project().Camera.Blur == 1.75f, "A personal preset named 默认 remains usable");
         Run("Travel", false);
         panel = PresetPanel();
-        CheckThat(Tree(panel).OfType<TextBlock>().Count(t => t.Text == "默认") == 1 &&
-            !Tree(panel).OfType<TextBlock>().Any(t => t.Text == "内置"), "No duplicate default in the manager");
+        CheckThat(Control("无留白").IsVisible && Tree(panel).OfType<TextBlock>().Count(t => t.Text == "默认") == 1,
+            "A personal 默认 does not hide the recording preset");
         ClickVisible(RowAction("默认", "重命名"));
+        Rename("无留白");
+        CheckThat(Tree(panel).OfType<TextBlock>().Count(t => t.Text == "无留白") == 1 &&
+            !Tree(panel).OfType<TextBlock>().Any(t => t.Text == "内置") &&
+            ProjectStore.LoadPreferences().ApplyToNewProject(beforeStyle, recording: true).Camera.Blur == 1.75f,
+            "Renaming a personal preset to 无留白 takes precedence for recordings without a duplicate");
+        Input().Text = "No padding";
+        ClickVisible(Control("保存"));
+        CheckThat(CurrentMenuPanel() == panel && RowAction("无留白", "更新为当前设置").IsEnabled,
+            "A second language alias cannot replace an editable recording preset");
+        ClosePanel();
+        presetPrefs.English = true;
+        panel = PresetPanel();
+        CheckThat(Control("无留白").IsVisible && !Buttons(panel).Any(b => Name(b) == "No padding"),
+            "Changing language preserves the personal name and hides the translated fallback");
+        ClosePanel();
+        presetPrefs.English = false;
+        panel = PresetPanel();
+        ClickVisible(RowAction("无留白", "重命名"));
         Rename("自定义");
-        CheckThat(Control("默认").IsVisible && Tree(panel).OfType<TextBlock>().Any(t => t.Text == "内置"),
-            "Renaming a personal default reveals the built-in again");
-        ClickVisible(Control("默认"));
+        CheckThat(Control("无留白").IsVisible && Tree(panel).OfType<TextBlock>().Any(t => t.Text == "内置"),
+            "Renaming the personal recording style restores the built-in fallback");
+        ClickVisible(Control("无留白"));
         var applied = Project();
         CheckThat(applied is
             {
-                Scene: { Wallpaper: "Midnight", Padding: .059577662f, BorderOpacity: 1 },
-                Cursor.Size: 2, Shortcuts: { Animation: "dissolve", Size: .9f, Hold: .8f },
-                Webcam: null, PendingWebcamStyle: { Margin: 35, Roundness: 1, Size: .3f }
+                Scene: { Wallpaper: "Midnight", Padding: 0, Border: false, BorderWidth: .5f },
+                Cursor: { Size: 2, Smooth: .37f }, Camera: { Motion: MotionMode.Responsive, Tuning.Tracking: .5f },
+                Shortcuts: { Animation: "dissolve", Size: .9f, Hold: .8f },
+                Webcam: null, PendingWebcamStyle: { Margin: 35, Roundness: .45f, Size: .3f }
             } && applied.Pointer == beforeStyle.Pointer &&
             applied.Cursor.ShowKeys == beforeStyle.Cursor.ShowKeys && applied.Cursor.UseReal == beforeStyle.Cursor.UseReal &&
             applied.Cursor.OriginalPrimary == beforeStyle.Cursor.OriginalPrimary,
-            "Default updates the artwork and shortcut style while preserving recorded input and visibility switches");
+            "No padding updates the artwork and shortcuts while preserving recorded input and visibility switches");
         Run("Travel", false);
-        CheckThat(Project() == beforeStyle, "Undo restores the original project after applying Default");
+        CheckThat(Project() == beforeStyle, "Undo restores the original project after applying No padding");
 
         await window.OpenAsync(beforeStyle.Source);
         var imported = Project();
         if (legacy)
             CheckThat(imported.Camera.Motion == MotionMode.Responsive && imported.Scene == new SceneStyle(),
-                "Showing 默认 in a legacy profile leaves its existing import preferences intact");
-        else CheckThat(imported.Scene == applied.Scene && imported.Camera == applied.Camera &&
+                "Showing 无留白 leaves legacy import preferences intact");
+        else CheckThat(imported.Scene is { Padding: .059577662f, Border: true } && imported.Camera == new CameraStyle(Blur: 3) &&
             imported.Sounds == applied.Sounds && imported.Cursor is { Sway: 1, Blur: .3f } &&
-            !Value<History>("history").CanUndo, "Import starts with the same Default preset and no edit history");
+            !Value<History>("history").CanUndo, "Import keeps its prior appearance and starts with no edit history");
         var path = Path.Combine(ProjectStore.Home, "import.miostudio");
         typeof(StudioWindow).GetField("projectPath", Flags)!.SetValue(window, path);
         Tab("Settings");

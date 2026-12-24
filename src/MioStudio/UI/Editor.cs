@@ -234,6 +234,7 @@ public sealed partial class StudioWindow
             inspect = true;
         }
         timeline.SetProject(P);
+        refreshZoomHint?.Invoke();
         if (live) Present(); else Seek(time);
         if (inspect) Inspect();
         UpdateTitle();

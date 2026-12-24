@@ -29,6 +29,7 @@ public sealed partial class StudioWindow
         var query = new TextBox { Visibility = Visibility.Collapsed, MaxLength = 100 };
         var entries = Stack();
         var list = Scroll(entries);
+        list.Focusable = false;
         Button? selected = null;
         void SelectProject(Button? item)
         {
@@ -225,6 +226,12 @@ public sealed partial class StudioWindow
         PressMenu.AttachContext(open, Actions);
         var row = Pair(open, more);
         row.Tag = path;
+        row.SizeChanged += (_, e) =>
+        {
+            if (!e.WidthChanged) return;
+            cover.Width = Math.Clamp(Math.Round(e.NewSize.Width * .27), 79, 136);
+            cover.Height = Math.Round(cover.Width * 46 / 79);
+        };
         // Only the visible rows and one extra on each side need their images.
         CancellationTokenSource? visible = null;
         void CheckViewport()

@@ -109,7 +109,9 @@ internal readonly record struct MotionProfile(double Duration, float Tracking, f
 
     public static MotionProfile For(MotionMode mode) => mode switch
     {
-        MotionMode.Fast => new(1d / ZoomClip.DefaultTransition, 1.2f, .48f, .55f, .32f, .44f),
+        // Fast pans use the same measured clock as Fast zooms. The follow
+        // curve already supplies the acceleration around the first 150 ms.
+        MotionMode.Fast => new(1d / ZoomClip.DefaultTransition, 1f, .48f, .55f, .32f, .44f),
         MotionMode.LegacySmooth => new(1.22, .78f, .44f, .93f, .17f, .66f),
         MotionMode.Responsive => new(.72, 1.38f, .32f, .37f, .54f, .33f),
         _ => new(1, 1, .50f, .63f, .28f, .47f)
@@ -119,6 +121,16 @@ internal readonly record struct MotionProfile(double Duration, float Tracking, f
 public record CameraStyle(float Blur = 2f, float SafeArea = .50f, bool Connect = true, MotionMode Motion = MotionMode.Smooth)
 {
     public const float MaxBlur = 5;
+
+    // Older projects may contain a dormant set of overrides. Opening a settings
+    // panel must never turn these on or change the saved preset.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CameraTuning? Tuning { get; init => field = value?.Valid == true ? value : null; }
+    internal CameraTuning? ActiveTuning => Tuning?.Enabled == true ? Tuning : null;
+    internal float EffectiveSafeArea => Math.Clamp(ActiveTuning?.SafeArea ?? SafeArea, CameraTuning.MinArea, CameraTuning.MaxArea);
+    internal double ConnectionGap => ActiveTuning?.ConnectionGap ?? CameraTuning.DefaultConnectionGap;
+    internal float TrackingRate => (ActiveTuning?.Tracking ?? 1f) * MotionProfile.For(Motion).Tracking;
+    internal float CurveBias => ActiveTuning?.Bias ?? 0f;
 }
 
 public record ShortcutStyle(string Animation = "dissolve", string Position = "auto", float Size = 1, float Hold = 1,

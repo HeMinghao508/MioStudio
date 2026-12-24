@@ -250,9 +250,9 @@ public sealed partial class StudioWindow
         {
             if (drawTool == null)
             {
-                c.Children.Add(Choices(MarkTools.Select(MarkName).ToArray(), -1, n => AddMark(MarkTools[n]), 4));
+                c.Children.Add(Choices(MarkTools.Select(MarkName).ToArray(), -1, n => AddMark(MarkTools[n]), 3));
                 c.Children.Add(Separator());
-                c.Children.Add(Note(L("点击聚光灯直接添加，其他工具在预览中绘制。", "Click Spotlight to add it. Draw other marks in the preview.")));
+                c.Children.Add(Note(L("点击聚光灯或玻璃放大直接添加，其他工具在预览中绘制。", "Click Spotlight or Glass Loupe to insert. Draw other marks in the preview.")));
             }
             else
             {
@@ -269,6 +269,11 @@ public sealed partial class StudioWindow
             Commit(P with { Annotations = P.Annotations.Replace(i, a) }, key == null ? null : "mark" + i + key, key == null);
         }
         if (StyledMark() >= 0) c.Children.Add(AnnotationSlots());
+        if (M().Kind == "loupe")
+        {
+            LoupePanel(c, M, Update);
+            return;
+        }
         bool text = M().Kind == "text";
         bool spot = M().Kind == "spotlight";
         c.Children.Add(Note(spot ? L("拖动光圈或控制点可固定位置。", "Drag the light or a handle to pin it.") :

@@ -885,7 +885,7 @@ Run("Long transcripts preserve token times across every cue", () =>
 Directory.CreateDirectory(folder);
 try
 {
-    Run("Only a fresh profile starts new projects with the editor Default preset", () =>
+    Run("Imports retain their previous styling and all profiles start recordings without padding", () =>
     {
         var fresh = ProjectStore.LoadPreferences();
         Check(fresh.UseDefaultPreset && fresh.Motion == MotionMode.Smooth && fresh.Styles.Count == 0);
@@ -903,37 +903,89 @@ try
         Check(styled.Sounds == new ActionSounds(Mouse: true, MouseVolume: .5f) && styled.Clips == p.Clips);
         Check(styled.Shortcuts is { Size: .9f, Hold: .8f });
         Check(restored.Webcam == new WebcamPlacement(0, 1, .3f) && restored.WebcamMargin == 35 &&
-            restored.WebcamRoundness == 1 && !restored.WebcamMirror);
+            restored.WebcamRoundness == .45f && !restored.WebcamMirror);
         Check(styled.Webcam == null && styled.PendingWebcamStyle is
         {
             Fixed: { X: 0, Y: 1, Size: .36f }, Size: .3f, Margin: 35, Roundness: 1, Mirror: false,
             Outline: { Enabled: true, Width: 1, Opacity: .1f, Color: "#FFFFFF" },
             AvoidCursor: true, Shrink: .3f, Blur: 2, PhysicalShadow: true, LightAngle: 325, Softness: 1, Shadow: .5f
         });
+        var recording = restored.ApplyToNewProject(p, recording: true);
+        Check(recording.Scene == (styled.Scene with { Padding = 0, Border = false, BorderWidth = .5f }));
+        Check(recording.Camera == new CameraStyle(Blur: 3, SafeArea: .32f, Motion: MotionMode.Responsive)
+            { Tuning = new(Enabled: true, Tracking: .5f) });
+        Check(recording.Cursor == (styled.Cursor with { Smooth = .37f }) && recording.Pointer == p.Pointer);
+        Check(recording.PendingWebcamStyle == (styled.PendingWebcamStyle! with { Roundness = .45f }));
+        Check(recording.CaptionStyle == styled.CaptionStyle && recording.Sounds == styled.Sounds &&
+            recording.Shortcuts == styled.Shortcuts && recording.Clips == p.Clips && recording.Audio == p.Audio);
         var moving = new WebcamTrack(media, 25, [new(0, restored.Webcam), new(2, new(1, 0, .43f))]);
-        var take = restored.ApplyToNewProject(p with { Webcam = moving });
+        var take = restored.ApplyToNewProject(p with { Webcam = moving }, recording: true);
         Check(take.Webcam!.At(2) == moving.At(2) && take.Webcam.Keys == moving.Keys &&
-            take.Webcam.Style == (styled.PendingWebcamStyle! with { Fixed = null, Size = null }));
-        Check(StylePreset.Default.Apply(take).Webcam!.At(2) == restored.Webcam);
+            take.Webcam.Style == (recording.PendingWebcamStyle! with { Fixed = null, Size = null }));
+        Check(StylePreset.NoPadding.Apply(take).Webcam!.At(2) == restored.Webcam);
         restored.Styles["All1"] = new(Name: "默认", Scene: new() { Radius = 99 });
         restored.MotionOverridden = true;
         foreach (var mode in MotionProfile.Presets)
         {
             restored.Motion = mode;
             ProjectStore.SavePreferences(restored);
-            var reapplied = ProjectStore.LoadPreferences().ApplyToNewProject(p);
+            var loaded = ProjectStore.LoadPreferences();
+            var reapplied = loaded.ApplyToNewProject(p);
             Check(reapplied.Annotations.SequenceEqual(styled.Annotations) &&
                 (reapplied with { Annotations = styled.Annotations }) == styled.WithMotion(mode));
+            var capture = loaded.ApplyToNewProject(p, recording: true);
+            var expected = mode == recording.Camera.Motion ? recording : recording.WithMotion(mode);
+            Check(capture.Scene == expected.Scene && capture.Cursor == expected.Cursor && capture.Camera == expected.Camera);
         }
 
         var settings = Path.Combine(folder, "settings.json");
         File.WriteAllText(settings, """{"Motion":2,"Styles":{"All1":{"Name":"默认"}}}""");
         var existing = ProjectStore.LoadPreferences();
         Check(existing.Styles["All1"].Name == "默认" && existing.ApplyToNewProject(p) == p.WithMotion(MotionMode.Responsive));
+        Check(existing.ApplyToNewProject(p, recording: true).Scene == recording.Scene && existing.Styles.Count == 1);
         foreach (var json in new[] { "{}", "{" })
         {
             File.WriteAllText(settings, json);
-            Check(ProjectStore.LoadPreferences().ApplyToNewProject(p) == p.WithMotion(MotionMode.Fast));
+            var loaded = ProjectStore.LoadPreferences();
+            Check(loaded.ApplyToNewProject(p) == p.WithMotion(MotionMode.Fast));
+            var capture = loaded.ApplyToNewProject(p, recording: true);
+            Check(capture.Scene == recording.Scene && capture.Cursor == recording.Cursor && capture.Camera == recording.Camera);
+        }
+        File.Delete(settings);
+    });
+    Run("Recordings prefer an editable personal No padding style by name in either language", () =>
+    {
+        var settings = Path.Combine(folder, "settings.json");
+        foreach (bool legacy in new[] { true, false })
+        foreach (string name in new[] { "无留白", "  No PaDding " })
+        {
+            var prefs = legacy ? new Preferences() : Preferences.ForNewUser();
+            prefs.MotionOverridden = true;
+            prefs.Motion = MotionMode.Responsive;
+            var custom = StylePreset.NoPadding with
+            {
+                Name = name, SavedOrder = 2,
+                Scene = StylePreset.NoPadding.Scene! with { Radius = 12 },
+                Cursor = StylePreset.NoPadding.Cursor! with { Sway = .71f, Smooth = .41f, Blur = .2f },
+                Camera = StylePreset.NoPadding.Camera! with { SafeArea = .56f }
+            };
+            prefs.Styles["Other"] = new(Name: "默认", Scene: new() { Padding = .17f });
+            prefs.Styles["All2"] = new(Name: "无留白 2", Scene: new() { Padding = .13f }) { SavedOrder = 3 };
+            prefs.Styles["All18"] = custom;
+            ProjectStore.SavePreferences(prefs);
+            var loaded = ProjectStore.LoadPreferences();
+            var take = loaded.ApplyToNewProject(p, recording: true);
+            Check(take.Scene == custom.Scene && take.Camera == custom.Camera && take.Cursor is
+                { Sway: .71f, Smooth: .41f, Blur: .2f });
+            Check(loaded.Styles.Count == 3 && loaded.Styles["All18"].Name == name && loaded.Styles["Other"].Name == "默认");
+            Check(loaded.ApplyToNewProject(p).Scene == (legacy ? p.Scene : StylePreset.ForImports.Scene));
+            loaded.Styles["All18"] = custom with { Name = "原样" };
+            Check(loaded.ApplyToNewProject(p, recording: true).Scene == StylePreset.NoPadding.Scene);
+            loaded.Styles["Elsewhere"] = custom;
+            loaded.Styles["First"] = custom with { SavedOrder = 1, Scene = new() { Radius = 90 } };
+            Check(loaded.PersonalRecordingStyle() == custom);
+            loaded.Styles.Remove("Elsewhere");
+            Check(loaded.PersonalRecordingStyle() == loaded.Styles["First"]);
         }
         File.Delete(settings);
     });
@@ -1297,6 +1349,105 @@ try
             var restored = ProjectStore.Load(saved);
             Check(restored.Camera == model.Camera && restored.Cursor.Blur == model.Cursor.Blur);
             Check(restored.Zooms[0].TimingFor(restored.Camera.Motion) == model.Zooms[0].TimingFor(mode));
+            Check(restored.Camera.Tuning is null && !File.ReadAllText(saved).Contains("\"Tuning\""));
+        }
+    });
+    Run("Global timing, pinning either side, then restoring the preset", () =>
+    {
+        var original = new ZoomClip(1, 4);
+        var adjusted = new CameraTuning(true, .75, 1.25, 2, .33f, .8, -.3f);
+        foreach (var preset in Enum.GetValues<MotionMode>())
+        {
+            var style = p.WithMotion(preset).Camera;
+            var basis = original.TimingFor(preset);
+            var neutral = style with { Tuning = new(true) };
+            Check(original.TimingFor(neutral) == basis && neutral.EffectiveSafeArea == style.SafeArea &&
+                neutral.TrackingRate == MotionProfile.For(preset).Tracking);
+            var active = style with { Tuning = adjusted };
+            Check(active is { ConnectionGap: .8, EffectiveSafeArea: .33f, CurveBias: -.3f });
+            Check(active.TrackingRate == 2 * neutral.TrackingRate);
+            var (enter, exit) = original.TimingFor(active);
+            Near(enter, basis.In * .75);
+            Near(exit, basis.Out * 1.25);
+            foreach (bool left in new[] { false, true })
+            {
+                var edit = original.WithTiming(left, .375, active);
+                Check(edit.TimingFor(active) == edit.TimingFor(style));
+                Check(edit.TimingFor(style) == (left ? (.375, exit) : ((double)(float)enter, .375)));
+                Check(edit.UsePresetTiming() == original && original.ExitTransition == null);
+            }
+        }
+    });
+    Run("Appearance slots and projects preserve active and dormant motion parameters", () =>
+    {
+        CameraSpring?[] springs = [null, new(), new(.25, 25, 2), new(4, 400, 80), new(1.6, 191, 12)];
+        foreach (var spring in springs)
+        foreach (bool use in new[] { false, true })
+        {
+            var values = new CameraTuning(use, .25, 2.5, 2.5f, .92f, 0, .9f) { Spring = spring };
+            var camera = p.Camera with { Tuning = values };
+            ProjectStore.Save(saved, p with { Camera = camera });
+            var loaded = ProjectStore.Load(saved);
+            Check(loaded.Camera.Tuning == values);
+            var prefs = ProjectStore.LoadPreferences();
+            prefs.Styles["All1"] = StylePreset.Take(loaded);
+            ProjectStore.SavePreferences(prefs);
+            var model = ProjectStore.LoadPreferences().Styles["All1"].Apply(p);
+            Check(model.Camera == camera && model.Zooms == p.Zooms);
+            Check(model.Camera.ActiveTuning == (use ? values : null));
+            if (use) continue;
+            Check(model.Camera.TrackingRate == p.Camera.TrackingRate &&
+                model.Camera.EffectiveSafeArea == p.Camera.EffectiveSafeArea &&
+                model.Camera.ConnectionGap == 1.35 && model.Camera.CurveBias == 0);
+            Check(model.Zooms[0].TimingFor(model.Camera) == p.Zooms[0].Timing);
+            Check((camera with { Tuning = values with { Enabled = true } }).ActiveTuning?.Spring == spring);
+        }
+    });
+    Run("Corrupt overrides fall back at the narrowest valid boundary", () =>
+    {
+        var baseCamera = p.WithMotion(MotionMode.Fast).Camera;
+        var values = new CameraTuning(true, 1.8, .25, .25f, .1f, 3, -.9f);
+        Check(values.Valid && !(values with { Bias = float.NaN }).Valid);
+        ProjectStore.Save(saved, p with { Camera = baseCamera });
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(saved))!;
+        CameraStyle Read(CameraTuning tune, CameraSpring? spring = null)
+        {
+            var node = System.Text.Json.JsonSerializer.SerializeToNode(tune)!;
+            if (spring != null) node["Spring"] = System.Text.Json.JsonSerializer.SerializeToNode(spring);
+            json["Camera"]!["Tuning"] = node;
+            File.WriteAllText(saved, json.ToJsonString());
+            return ProjectStore.Load(saved).Camera;
+        }
+        Check(Read(values).Tuning == values);
+        Check(Read(values, new()).ActiveTuning?.Spring == CameraSpring.Default);
+        foreach (var bad in new CameraSpring[] { new(.249), new(4.01), new(Stiffness: 24.9),
+            new(Stiffness: 401), new(Damping: 1.9), new(Damping: 81) })
+            Check(Read(values, bad) == (baseCamera with { Tuning = values }));
+        foreach (var bad in new[] { values with { Tracking = .24f }, values with { SafeArea = .95f },
+            values with { Bias = -.91f }, values with { ExitScale = 0 }, values with { EnterScale = 2.6 },
+            values with { ConnectionGap = -.2 }, values with { ConnectionGap = 3.01 } })
+            Check(!bad.Valid && Read(bad, new()) == baseCamera);
+    });
+    Run("Glass settings survive reframe, undo, reopen and coexist with legacy magnify", () =>
+    {
+        var lens = new Annotation(2, 4, "loupe", Width: .36f, Height: .64f) { Loupe = new(3, .4f, .6f, true) };
+        var marked = p with { Annotations = [lens, new(4, 5, "magnify")] };
+        var history = new History(marked);
+        history.Commit(marked.WithAspect(1));
+        Check(history.Current.Annotations != marked.Annotations && history.Current.Annotations[0].Glass == lens.Glass);
+        history.Undo();
+        Check(history.Current == marked);
+        ProjectStore.Save(saved, marked);
+        Check(ProjectStore.Load(saved).Annotations.SequenceEqual(marked.Annotations));
+        var prefs = ProjectStore.LoadPreferences();
+        prefs.DrawingTools["loupe"] = new(AnnotationLook.Take(lens), lens.Width, lens.Height, Loupe: lens.Glass);
+        ProjectStore.SavePreferences(prefs);
+        var fresh = ProjectStore.LoadPreferences().DrawingTools["loupe"].Apply(new(8, 10, "loupe"));
+        Check(fresh.Glass == lens.Glass && fresh.Width == lens.Width && fresh.Start == 8);
+        foreach (var invalid in new LoupeStyle[] { new(.9f), new(6.01f), new(Shadow: -.01f), new(Refraction: 2) })
+        {
+            ProjectStore.Save(saved, p with { Annotations = [lens with { Loupe = invalid }] });
+            Throws<InvalidDataException>(() => ProjectStore.Load(saved));
         }
     });
     Run("Legacy shortcut transition migration and saved motion profile", () =>

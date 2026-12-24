@@ -10,6 +10,26 @@ namespace MioStudio.UI;
 
 internal static class DevicePicker
 {
+    static Button Trigger(TextBlock value)
+    {
+        var menu = Btn(Pair(value, Glyph("\uE70D", 10, "Muted").Pad(9, 1, 0, 0)), () => { }, "Field");
+        menu.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        menu.MinWidth = 84;
+        menu.Height = 30;
+        return menu;
+    }
+
+    internal static Button Choice(string value, Func<IEnumerable<(string Label, Action Action)>> options,
+        double maxWidth = 190)
+    {
+        var label = Txt(value);
+        label.MaxWidth = maxWidth;
+        var menu = Trigger(label);
+        PressMenu.Attach(menu, options, value);
+        AutomationProperties.SetName(menu, value);
+        return menu;
+    }
+
     internal static Grid Create(string symbol, string label, AudioDevice? device,
         Func<IReadOnlyList<AudioDevice>> enumerate, Action<AudioDevice?> select, FrameworkElement? indicator = null)
     {
@@ -19,7 +39,7 @@ internal static class DevicePicker
         string off = L("关闭", "Off");
         var name = Txt("");
         name.MaxWidth = 190;
-        var menu = Btn(Row(name, Glyph("\uE70D", 10, "Muted").Pad(9, 1, 0, 0)), () => { }, "Field");
+        var menu = Trigger(name);
         void Refresh()
         {
             icon.Foreground = B(device == null ? "Muted" : "Bright");
@@ -47,7 +67,7 @@ internal static class DevicePicker
         Refresh();
         var row = Pair(heading, menu);
         row.SizeChanged += (_, _) => name.MaxWidth = Math.Clamp(row.ActualWidth - heading.DesiredSize.Width - 55, 64, 190);
-        return row.Pad(0, 2, 0, 3);
+        return row;
     }
 }
 

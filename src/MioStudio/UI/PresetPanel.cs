@@ -130,9 +130,9 @@ public sealed partial class StudioWindow
             if (rows.IsKeyboardFocusWithin) name.Focus();
             choices.Clear();
             rows.Children.Clear();
-            if (!PresetNameTaken(DefaultPresetName))
-                AddRow(null, DefaultPresetName, StylePreset.Default);
-            foreach (var (key, style) in SavedPresets())
+            if (Prefs.PersonalRecordingStyle() == null)
+                AddRow(null, L(StylePreset.NoPaddingChinese, StylePreset.NoPaddingEnglish), StylePreset.NoPadding);
+            foreach (var (key, style) in Prefs.SavedPresets())
                 AddRow(key, PresetName(key, style), style);
         }
 

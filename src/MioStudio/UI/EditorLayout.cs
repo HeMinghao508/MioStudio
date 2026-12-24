@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using MioStudio.Core;
+using MioStudio.Rendering;
 using static MioStudio.UI.Kit;
 
 namespace MioStudio.UI;
@@ -35,6 +36,7 @@ public sealed partial class StudioWindow
     double previousVolume = 1;
     Grid workspace = null!;
     TextBlock? projectLabel;
+    Action? refreshZoomHint;
 
     // StudioWindow also hosts the recorder. A single child retained here
     // keeps the whole editor alive via its WPF parent, including the project.
@@ -58,6 +60,7 @@ public sealed partial class StudioWindow
         if (body.Content == workspace) body.Content = null;
 
         drawButtons.Clear();
+        refreshZoomHint = null;
         styleHint = timelineTips = projectLabel = null;
         timeline = null!;
         screen = null!;
@@ -409,6 +412,7 @@ public sealed partial class StudioWindow
         var panel = GridOf([0, -1, 0]);
         var add = MenuButton(L("添加图层", "Add layer"), () => [
             (EditorKeys.Hint(EditKey.Zoom, L("缩放镜头","Zoom"), "\t"),AddZoom),(EditorKeys.Hint(EditKey.Caption, L("字幕","Caption"), "\t"),AddCaption),
+            (EditorKeys.Hint(EditKey.Loupe, MarkName("loupe"), "\t"), () => AddMark("loupe")),
             (EditorKeys.Hint(EditKey.Text, L("文字","Text"), "\t"),()=>AddMark("text")),(EditorKeys.Hint(EditKey.Arrow, L("箭头","Arrow"), "\t"),()=>AddMark("arrow")),
             (EditorKeys.Hint(EditKey.Rectangle, L("矩形","Rectangle"), "\t"),()=>AddMark("rect")),(EditorKeys.Hint(EditKey.Line, L("线条","Line"), "\t"),()=>AddMark("line")),
             (EditorKeys.Hint(EditKey.Spotlight, L("聚光灯","Spotlight"), "\t"),()=>AddMark("spotlight")),(EditorKeys.Hint(EditKey.Blur, L("模糊","Blur"), "\t"),()=>AddMark("blur")),(L("音频","Audio"),()=>_=AddAudio())], 80, "\uE710");
@@ -426,7 +430,15 @@ public sealed partial class StudioWindow
             if (view.Content is StackPanel v && v.Children[1] is TextBlock label)
                 label.Text = enabled ? L("缩略图", "Filmstrip") : L("紧凑", "Compact");
         }
-        var magic = Tool("\uE945", L("自动运镜", "Auto zoom"), SuggestZooms);
+        var zoomTitle = L("自动运镜", "Auto zoom");
+        var zoomHelp = L("根据录制时的点击位置放大画面，可一次撤销。", "Zoom in on recorded clicks. Undo all shots in one step.");
+        var bolt = Glyph("\uE945", 15);
+        bolt.Width = 31;
+        bolt.TextAlignment = TextAlignment.Center;
+        var prompt = Txt(L("添加自动运镜", "Add auto zoom"), 12, "Text", true).Pad(-1, 0, 10, 0);
+        var magic = Btn(Row(bolt, prompt), SuggestZooms).Tip(zoomTitle);
+        magic.Padding = new(0);
+        System.Windows.Automation.AutomationProperties.SetName(magic, zoomTitle);
         var duplicate = KeyTool("\uE8C8", L("创建副本", "Duplicate"), EditKey.Duplicate, Duplicate);
         var remove = KeyTool("\uE74D", L("删除 / 波纹删除区间", "Delete / ripple delete range"), EditKey.Delete, Remove);
         var heading = Txt(L("时间轴", "Timeline"), 12, "Muted", true).Pad(2, 0, 10, 0);
@@ -458,22 +470,50 @@ public sealed partial class StudioWindow
         panel.Children.Add(nav.At(2));
         // Reserve the actual width of the centered clocks. English labels and
         // long takes can otherwise push an edit button under the play controls.
-        double full = 0, noHeading = 0, noView = 0;
-        void FitActions(object sender, SizeChangedEventArgs e)
+        // Expand the existing command only on an empty, eligible shot track.
+        // Do not scan the take again on unrelated edits or window resizes.
+        (VideoClip[], ClickEvent[], SkiaSharp.SKRect, bool) Inputs() =>
+            (P.Clips, P.Pointer.Clicks, Camera.Crop(P.Scene), P.Zooms.Length == 0);
+        var inputs = Inputs();
+        bool offer = P.Zooms.Length == 0 && ZoomSuggestions.CanSuggest(P);
+        double full = 0, noHeading = 0, noView = 0, extra = 0, minimum = 0;
+        void FitActions()
         {
             if (full == 0)
             {
-                full = actions.Children.Cast<UIElement>().Sum(element => element.DesiredSize.Width);
+                extra = prompt.DesiredSize.Width;
+                full = actions.Children.Cast<UIElement>().Sum(element => element.DesiredSize.Width) - extra;
                 noHeading = full - heading.DesiredSize.Width;
                 noView = noHeading - view.DesiredSize.Width;
+                minimum = noView - duplicate.DesiredSize.Width - remove.DesiredSize.Width;
             }
             double room = (panel.ActualWidth - playback.ActualWidth) * .5 - 6;
+            bool expand = offer && room >= minimum + extra;
+            prompt.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
+            if (expand) room -= extra;
             heading.Visibility = tips.Visibility = room >= full ? Visibility.Visible : Visibility.Collapsed;
             view.Visibility = room >= noHeading ? Visibility.Visible : Visibility.Collapsed;
             duplicate.Visibility = remove.Visibility = room >= noView ? Visibility.Visible : Visibility.Collapsed;
         }
-        panel.SizeChanged += FitActions;
-        playback.SizeChanged += FitActions;
+        void StyleZoom()
+        {
+            magic.Background = B(offer ? Dark ? "#443673" : "#E5DEFF" : "Transparent");
+            bolt.Foreground = prompt.Foreground = B(offer ? Dark ? "#F1EDFF" : "#4527AC" : "Text");
+            magic.ToolTip = offer ? zoomHelp : zoomTitle;
+            System.Windows.Automation.AutomationProperties.SetHelpText(magic, offer ? zoomHelp : "");
+        }
+        StyleZoom();
+        refreshZoomHint = () =>
+        {
+            var next = Inputs();
+            if (inputs == next) return;
+            inputs = next;
+            offer = P.Zooms.Length == 0 && ZoomSuggestions.CanSuggest(P);
+            StyleZoom();
+            if (full != 0) FitActions();
+        };
+        panel.SizeChanged += (_, _) => FitActions();
+        playback.SizeChanged += (_, _) => FitActions();
         return panel.Pad(11, 0, 9, 0);
     }
 }

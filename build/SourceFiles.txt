@@ -102,6 +102,7 @@ src/MioStudio/Core/Editing.Ripple.cs
 src/MioStudio/Core/PointerDataStream.cs
 src/MioStudio/Core/Preferences.cs
 src/MioStudio/Core/Project.cs
+src/MioStudio/Core/Project.Motion.cs
 src/MioStudio/Core/Project.MusicDucking.cs
 src/MioStudio/Core/Project.Pointer.cs
 src/MioStudio/Core/Project.Styles.cs
@@ -149,8 +150,11 @@ src/MioStudio/Rendering/CursorPainter.cs
 src/MioStudio/Rendering/CursorShapes.cs
 src/MioStudio/Rendering/EditedPointer.cs
 src/MioStudio/Rendering/FocusPath.cs
+src/MioStudio/Rendering/GlassLoupe.cs
 src/MioStudio/Rendering/GpuShutter.cs
 src/MioStudio/Rendering/LayerIndex.cs
+src/MioStudio/Rendering/LoupeExposure.cs
+src/MioStudio/Rendering/LoupeTrack.cs
 src/MioStudio/Rendering/MarkPainter.cs
 src/MioStudio/Rendering/PhysicalShadow.cs
 src/MioStudio/Rendering/PointerMotion.cs
@@ -169,6 +173,7 @@ src/MioStudio/Rendering/WebcamAvoidance.cs
 src/MioStudio/Rendering/WebcamPainter.cs
 src/MioStudio/Rendering/WordSlidePainter.cs
 src/MioStudio/Rendering/ZoomCurve.cs
+src/MioStudio/Rendering/ZoomResponse.cs
 src/MioStudio/Rendering/ZoomSuggestions.cs
 src/MioStudio/Transcription/SileroVad.cs
 src/MioStudio/Transcription/Speech.cs
@@ -181,12 +186,14 @@ src/MioStudio/UI/AnnotationGeometry.cs
 src/MioStudio/UI/AudioInspector.cs
 src/MioStudio/UI/BorderColorField.cs
 src/MioStudio/UI/BoxGeometry.cs
+src/MioStudio/UI/CameraSpringControls.cs
 src/MioStudio/UI/ColorField.cs
 src/MioStudio/UI/ComponentSetup.cs
 src/MioStudio/UI/CropCanvas.cs
 src/MioStudio/UI/CropEditor.cs
 src/MioStudio/UI/CropGeometry.cs
 src/MioStudio/UI/CursorInspector.cs
+src/MioStudio/UI/DeveloperSettings.cs
 src/MioStudio/UI/DuckingPanel.cs
 src/MioStudio/UI/Editor.cs
 src/MioStudio/UI/EditorKeys.cs
@@ -199,7 +206,9 @@ src/MioStudio/UI/KeyboardSettings.cs
 src/MioStudio/UI/Kit.cs
 src/MioStudio/UI/Kit.Selection.cs
 src/MioStudio/UI/LensInspector.cs
+src/MioStudio/UI/LoupePanel.cs
 src/MioStudio/UI/ModuleRail.cs
+src/MioStudio/UI/MotionCurveView.cs
 src/MioStudio/UI/Output.cs
 src/MioStudio/UI/PresetPanel.cs
 src/MioStudio/UI/PresetPreview.cs
@@ -223,6 +232,7 @@ src/MioStudio/UI/StyleSlots.cs
 src/MioStudio/UI/Surface.cs
 src/MioStudio/UI/Theme.xaml
 src/MioStudio/UI/Timeline.cs
+src/MioStudio/UI/TimelineAppearance.cs
 src/MioStudio/UI/TimelineAudio.cs
 src/MioStudio/UI/TimelineCommands.cs
 src/MioStudio/UI/TimelineDrawing.cs
@@ -234,7 +244,9 @@ src/MioStudio/UI/WallpaperPicker.cs
 src/MioStudio/UI/WebcamInspector.cs
 src/MioStudio/UI/WebcamWindow.cs
 tests/CameraTests/CameraTests.csproj
+tests/CameraTests/FollowMotion.cs
 tests/CameraTests/Program.cs
+tests/CameraTests/TunedMotion.cs
 tests/CameraTests/ZoomContinuity.cs
 tests/CaptureSmoke/CaptureSmoke.csproj
 tests/CaptureSmoke/CursorTests.cs
@@ -264,6 +276,7 @@ tests/MenuTests/MenuTests.csproj
 tests/MenuTests/Program.cs
 tests/PointerTests/PointerTests.csproj
 tests/PointerTests/Program.cs
+tests/RenderingTests/GlassLoupeTests.cs
 tests/RenderingTests/GpuTests.cs
 tests/RenderingTests/LayerBenchmark.cs
 tests/RenderingTests/LayerTests.cs
@@ -294,6 +307,7 @@ tests/UiSmoke/Scenarios/AnnotationStyles.cs
 tests/UiSmoke/Scenarios/AnnotationTools.cs
 tests/UiSmoke/Scenarios/CanvasCrop.cs
 tests/UiSmoke/Scenarios/CursorAndInput.cs
+tests/UiSmoke/Scenarios/DeveloperSettings.cs
 tests/UiSmoke/Scenarios/EditorShortcuts.cs
 tests/UiSmoke/Scenarios/EditorTour.cs
 tests/UiSmoke/Scenarios/Export.cs

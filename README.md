@@ -10,11 +10,34 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.69/MioStudio-0.7.69-win-x64-setup.exe"><strong>Windows 安装版</strong></a> ·
-  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.69/MioStudio-0.7.69-win-x64-portable.zip"><strong>便携版 ZIP</strong></a> ·
+  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.70/MioStudio-0.7.70-win-x64-setup.exe"><strong>Windows 安装版</strong></a> ·
+  <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.70/MioStudio-0.7.70-win-x64-portable.zip"><strong>便携版 ZIP</strong></a> ·
   <a href="https://heminghao508.github.io/MioStudio-Website/">官网</a> ·
   <a href="README.en.md">English</a>
 </p>
+
+[![玻璃放大镜突出「添加自动运镜」按钮，随后展示三种镜头运动预设](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/d02a71e32104713c58fc4829ca50c2c036024e72/assets/loupe-loop.webp)](https://heminghao508.github.io/MioStudio-Website/#updates)
+
+<p align="center">
+  <a href="https://heminghao508.github.io/MioStudio-Website/#updates">在官网观看 60 帧有声演示</a> · <a href="https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70">版本说明与校验文件</a>
+</p>
+
+## 0.7.70 更新日志
+
+- **玻璃放大镜**　把两段「玻璃放大」标注首尾相接，镜片会平滑移到下一处。停留时，镜片轻轻呼吸，放大倍率保持稳定。
+- **自动运镜**　镜头从首次点击处推近，光标移出安全区后再平滑跟随。
+- **时间轴与录制首页**　片段时长、倍速和修剪手柄更醒目。在录制首页的标题栏就能打开工程或视频。
+- **默认无留白**　新录屏从完整画面开始。点击时间轴上方的「添加自动运镜」，按录制时的点击生成镜头，支持一步撤销。
+- **渲染提速**　1080p 玻璃放大转场的平均合成耗时从每帧 136.0 毫秒降至 33.0 毫秒。两段测试共 450 帧，优化前后逐像素一致。
+
+<sub>性能数据来自同一开发版本中玻璃放大优化前后的对照，取三轮预热后每帧平均耗时的中位数，仅衡量画面合成。</sub>
+
+## 用示例试一遍
+
+在 MioStudio 首页点击 **打开示例工程**。这段 16.48 秒的表格操作由四个片段组成。试着把时间轴上的「聚光灯」往前拖一点，再回放。先照亮一列，稍后让矩形框出现，看看两者怎样配合。
+
+<details>
+<summary>展开聚光灯操作演示 · 16 秒</summary>
 
 ![在 MioStudio 中给表格的一列添加聚光灯，再拖动时间轴上的标注片段，让光圈先于矩形框出现](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/baacd1e328400cd019be9eeb6f7ab37ac2a13b08/assets/spotlight-loop.webp)
 
@@ -22,9 +45,7 @@
   <strong>用聚光灯突出表格中的一列</strong> · 16 秒 · <a href="https://heminghao508.github.io/MioStudio-Website/#editor">在官网分步观看</a>
 </p>
 
-## 用示例试一遍
-
-在 MioStudio 首页点击 **打开示例工程**。这段 16.48 秒的表格操作由四个片段组成。试着把时间轴上的「聚光灯」往前拖一点，再回放。先照亮一列，稍后让矩形框出现，看看两者怎样配合。
+</details>
 
 [![MioStudio 编辑器，左侧为字幕和口播工具，中间是录屏预览，右侧为画布与背景设置，下方是多轨时间轴](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/)
 
@@ -37,14 +58,14 @@
 - **剪辑口播**　用 Silero VAD 查找停顿，试听剪口并调整保留间隔。Whisper 可在本地生成字幕。开启配乐避让，说话时背景音乐会自动降低音量。
 - **调整画幅与导出**　更换背景，调整留白、小窗和阴影。预览分辨率与导出设置相互独立，降低预览分辨率不会降低成片分辨率。硬件编码支持取决于显卡和驱动。
 
-## 安装 0.7.69
+## 安装 0.7.70
 
-适用于 **Windows 11 x64**，支持简体中文、英文和深浅两套主题。[查看版本说明与 SHA-256 校验文件](https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.69)
+适用于 **Windows 11 x64**，支持简体中文、英文和深浅两套主题。[查看版本说明与 SHA-256 校验文件](https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70)
 
 | 版本 | 使用方法 | 默认数据位置 |
 | --- | --- | --- |
-| 安装版 | 运行 `MioStudio-0.7.69-win-x64-setup.exe`，从开始菜单启动 | 设置位于 `%APPDATA%\MioStudio`，录制位于 `%USERPROFILE%\Videos\MioStudio` |
-| 便携版 | 将 `MioStudio-0.7.69-win-x64-portable.zip` 完整解压到可写目录，保留 `portable.flag`，运行 `MioStudio.exe` | 程序旁的 `UserData`，录制位于 `UserData\Videos` |
+| 安装版 | 运行 `MioStudio-0.7.70-win-x64-setup.exe`，从开始菜单启动 | 设置位于 `%APPDATA%\MioStudio`，录制位于 `%USERPROFILE%\Videos\MioStudio` |
+| 便携版 | 将 `MioStudio-0.7.70-win-x64-portable.zip` 完整解压到可写目录，保留 `portable.flag`，运行 `MioStudio.exe` | 程序旁的 `UserData`，录制位于 `UserData\Videos` |
 
 两个版本均包含 .NET 10 桌面运行时。**首次启动需要联网下载约 123 MB**。MioStudio 从 Gyan 获取 FFmpeg 9.1 和 FFprobe，从 Microsoft 获取 Visual C++ x64 运行库，逐一校验 SHA-256 后加载。下载失败时可重试。组件完整时可离线录制、编辑和导出。
 
@@ -53,8 +74,8 @@
 **本版文件未做发布者数字签名。** 在下载目录用 PowerShell 运行下方命令，将结果与同一版本 `SHA256SUMS.txt` 中对应文件的值逐位核对。校验值用于检查文件完整性。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.69-win-x64-setup.exe
-Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.69-win-x64-portable.zip
+Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.70-win-x64-setup.exe
+Get-FileHash -Algorithm SHA256 .\MioStudio-0.7.70-win-x64-portable.zip
 ```
 
 ## 保存与分享

@@ -43,14 +43,15 @@ internal static class ColorField
             Background = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Colors.Black, 90) });
         var spectrum = new LinearGradientBrush { EndPoint = new(1, 0) };
         for (int i = 0; i <= 6; i++) spectrum.GradientStops.Add(new(Hsv(i, 1, 1), i / 6d));
+        const double hueWidth = 24;
         var strip = new Grid { Height = 14 };
         strip.Children.Add(new Border { Background = spectrum, CornerRadius = new(7) });
         picker.Children.Add(plane.Pad(6, 12, 6, 0));
-        picker.Children.Add(strip.Pad(6, 13, 6, 8));
+        picker.Children.Add(strip.Pad(hueWidth / 2, 13, hueWidth / 2, 8));
         var point = new TranslateTransform();
         var slider = new TranslateTransform();
         Track(plane, point, (x, y) => { saturation = x; value = 1 - y; Pick(); });
-        Track(strip, slider, (x, _) => { hue = x * 6; Pick(); });
+        Track(strip, slider, (x, _) => { hue = x * 6; Pick(); }, hueWidth);
         void Refresh()
         {
             tint.Background = new SolidColorBrush(Hsv(hue, 1, 1));
@@ -111,14 +112,16 @@ internal static class ColorField
         return field;
     }
 
-    static void Track(Grid area, TranslateTransform position, Action<double, double> set)
+    static void Track(Grid area, TranslateTransform position, Action<double, double> set, double markerWidth = 14)
     {
         area.Cursor = Cursors.Cross;
-        area.Children.Add(new Border { Width = 14, Height = 14, Margin = new(-7, -7, 0, 0),
+        // The hue handle extends past the gradient at each end. Keep its
+        // transparent centre and both ends available for a fresh drag.
+        area.Children.Add(new Border { Width = markerWidth, Height = 14, Margin = new(-markerWidth / 2, -7, 0, 0),
             HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             BorderBrush = Brushes.White, BorderThickness = new(2), CornerRadius = new(7),
             Child = new Border { BorderBrush = Brushes.Black, BorderThickness = new(1), CornerRadius = new(6) },
-            IsHitTestVisible = false, RenderTransform = position });
+            Background = Brushes.Transparent, RenderTransform = position });
         void Move(MouseEventArgs e)
         {
             var p = e.GetPosition(area);

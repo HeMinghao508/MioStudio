@@ -36,15 +36,15 @@ sealed partial class UiScenarios
         var firstSave = ProjectStore.Load(Path.ChangeExtension(screen, ".miostudio"));
         CheckThat(firstSave is
             {
-                Scene: { Wallpaper: "Midnight", PhysicalShadow: true, Border: true, ShadowLength: 35,
-                    Padding: .059577662f, BorderOpacity: 1 },
-                Camera: { Motion: MotionMode.Smooth, Blur: 3 },
-                Cursor: { Size: 2, Sway: 1, Blur: .3f, PressDurationMs: 335 },
+                Scene: { Wallpaper: "Midnight", PhysicalShadow: true, Border: false, ShadowLength: 35,
+                    Padding: 0, BorderOpacity: 1 },
+                Camera: { Motion: MotionMode.Responsive, Blur: 3, Tuning.Tracking: .5f },
+                Cursor: { Size: 2, Smooth: .37f, Sway: 1, Blur: .3f, PressDurationMs: 335 },
                 Shortcuts: { Animation: "dissolve", Size: .9f, Hold: .8f },
                 Sounds: { Mouse: true, MouseVolume: .5f, Keyboard: false },
                 CaptionStyle.Card.Size: 56, Microphone.Voice.Enabled: false
             } && firstSave.Scene == beforeVoice.Scene && !Value<History>("history").CanUndo,
-            "A new profile starts recordings with the Default preset before the first save");
+            "A new profile starts recordings with No padding before the first save");
         var audioStrip = Value<Timeline>("timeline");
         var panel = Value<ContentControl>("inspector");
         Slider? SliderFor(string label) => Tree(panel).OfType<Slider>().SingleOrDefault(s => Name(s) == label);
