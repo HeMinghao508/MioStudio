@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://heminghao508.github.io/MioStudio-Website/en/"><img src="docs/mio.png" width="104" height="104" alt="MioStudio"></a>
+  <a href="https://heminghao508.github.io/MioStudio-Website/"><img src="docs/mio.png" width="104" height="104" alt="MioStudio"></a>
   <br>
   MioStudio
 </h1>
@@ -13,14 +13,14 @@
 <p align="center">
   <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.70/MioStudio-0.7.70-win-x64-setup.exe"><strong>Windows installer</strong></a> ·
   <a href="https://github.com/HeMinghao508/MioStudio/releases/download/v0.7.70/MioStudio-0.7.70-win-x64-portable.zip"><strong>Portable ZIP</strong></a> ·
-  <a href="https://heminghao508.github.io/MioStudio-Website/en/">Website</a> ·
-  <a href="README.md">简体中文</a>
+  <a href="https://heminghao508.github.io/MioStudio-Website/">Website</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-[![Glass Loupe magnifies the Add auto zoom button, then the editor shows three camera motion presets](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/d02a71e32104713c58fc4829ca50c2c036024e72/assets/loupe-loop.webp)](https://heminghao508.github.io/MioStudio-Website/en/#updates)
+[![Glass Loupe magnifies the Add auto zoom button, then the editor shows three camera motion presets](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/d02a71e32104713c58fc4829ca50c2c036024e72/assets/loupe-loop.webp)](https://heminghao508.github.io/MioStudio-Website/#updates)
 
 <p align="center">
-  <a href="https://heminghao508.github.io/MioStudio-Website/en/#updates">Watch the 60 fps demo with sound</a> · <a href="https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70">Release notes and checksums</a>
+  <a href="https://heminghao508.github.io/MioStudio-Website/#updates">Watch the 60 fps demo with sound</a> · <a href="https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70">Release notes and checksums</a>
 </p>
 
 ## What’s new in 0.7.70
@@ -43,12 +43,12 @@ Select **Open sample** on the home screen. The 16.48-second spreadsheet walkthro
 ![Adding a spotlight to a spreadsheet column in MioStudio, then moving the annotation on the timeline so the column lights up before the rectangle appears](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/baacd1e328400cd019be9eeb6f7ab37ac2a13b08/assets/spotlight-loop.webp)
 
 <p align="center">
-  <strong>Spotlight a spreadsheet column</strong> · 16 seconds · <a href="https://heminghao508.github.io/MioStudio-Website/en/#editor">Watch step by step</a>
+  <strong>Spotlight a spreadsheet column</strong> · 16 seconds · <a href="https://heminghao508.github.io/MioStudio-Website/#editor">Watch step by step</a>
 </p>
 
 </details>
 
-[![MioStudio with a screen recording in the preview, caption and speech tools, canvas settings and a multitrack timeline](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/en/)
+[![MioStudio with a screen recording in the preview, caption and speech tools, canvas settings and a multitrack timeline](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/)
 
 To keep your own version, copy the entire `Tour` folder to a personal directory and edit the copy. See the [user guide (Chinese)](docs/USER_GUIDE.md) for more editing tips.
 
