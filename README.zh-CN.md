@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <strong>每一次录屏都如此丝滑</strong><br>
+  <strong>Windows 也能做出精美的演示视频</strong><br>
   Windows 开源录屏与视频编辑器。镜头跟随点击，录完再调整缩放、光标和标注。
 </p>
 

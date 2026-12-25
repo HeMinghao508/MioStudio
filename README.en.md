@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <strong>Smooth screen recordings, every time</strong><br>
+  <strong>Create beautiful demo videos on Windows, too.</strong><br>
   An open-source screen recorder and video editor for Windows.<br>
   Zoom in on clicks automatically, then fine-tune the zooms, cursor and annotations.
 </p>
