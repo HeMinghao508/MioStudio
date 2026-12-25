@@ -17,10 +17,10 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-[![Glass Loupe magnifies the Add auto zoom button, then the editor shows three camera motion presets](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/d02a71e32104713c58fc4829ca50c2c036024e72/assets/loupe-loop.webp)](https://heminghao508.github.io/MioStudio-Website/#updates)
+[![MioStudio plays the sample project with zooms and a spotlight in sync with the multitrack timeline](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/62fa2b6a42105de771b1c077a9faf8be517e6e1d/assets/editor-loop-en.webp)](https://heminghao508.github.io/MioStudio-Website/)
 
 <p align="center">
-  <a href="https://heminghao508.github.io/MioStudio-Website/#updates">Watch the 60 fps demo with sound</a> · <a href="https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70">Release notes and checksums</a>
+  <a href="https://heminghao508.github.io/MioStudio-Website/assets/showcase.mp4?v=b68b7fdc90f3">Watch the 60 fps export with sound</a> · <a href="https://heminghao508.github.io/MioStudio-Website/#updates">Glass Loupe demo</a> · <a href="https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70">Release notes and checksums</a>
 </p>
 
 ## What’s new in 0.7.70

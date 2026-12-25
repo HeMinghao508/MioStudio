@@ -16,10 +16,10 @@
   <a href="README.md">English</a>
 </p>
 
-[![玻璃放大镜突出「添加自动运镜」按钮，随后展示三种镜头运动预设](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/d02a71e32104713c58fc4829ca50c2c036024e72/assets/loupe-loop.webp)](https://heminghao508.github.io/MioStudio-Website/zh.html#updates)
+[![MioStudio 编辑器播放示例工程，预览中的镜头缩放和聚光灯与下方多轨时间轴同步](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/62fa2b6a42105de771b1c077a9faf8be517e6e1d/assets/editor-loop-zh.webp)](https://heminghao508.github.io/MioStudio-Website/zh.html)
 
 <p align="center">
-  <a href="https://heminghao508.github.io/MioStudio-Website/zh.html#updates">在官网观看 60 帧有声演示</a> · <a href="https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70">版本说明与校验文件</a>
+  <a href="https://heminghao508.github.io/MioStudio-Website/assets/showcase.mp4?v=b68b7fdc90f3">观看 60 帧有声成片</a> · <a href="https://heminghao508.github.io/MioStudio-Website/zh.html#updates">玻璃放大镜演示</a> · <a href="https://github.com/HeMinghao508/MioStudio/releases/tag/v0.7.70">版本说明与校验文件</a>
 </p>
 
 ## 0.7.70 更新日志
@@ -47,7 +47,7 @@
 
 </details>
 
-[![MioStudio 编辑器，左侧为字幕和口播工具，中间是录屏预览，右侧为画布与背景设置，下方是多轨时间轴](docs/editor.png)](https://heminghao508.github.io/MioStudio-Website/zh.html)
+[![MioStudio 编辑器，左侧为字幕和口播工具，中间是录屏预览，右侧为画布与背景设置，下方是多轨时间轴](https://raw.githubusercontent.com/HeMinghao508/MioStudio-Website/62fa2b6a42105de771b1c077a9faf8be517e6e1d/assets/editor-zh-1568.webp)](https://heminghao508.github.io/MioStudio-Website/zh.html)
 
 要保留自己的版本，请先将整个 `Tour` 文件夹复制到个人目录，再打开副本编辑。更多操作见[使用指南](docs/USER_GUIDE.md)。
 
